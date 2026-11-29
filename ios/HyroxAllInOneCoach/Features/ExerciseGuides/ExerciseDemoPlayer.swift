@@ -32,7 +32,7 @@ struct ExerciseDemoPlayer: View {
             VStack(alignment: .leading, spacing: 12) {
                 guidance
                 controls
-                Text(reduceMotion ? "Reduce Motion is on · use the arrows to explore the positions." : "AI-generated movement guide · 3 seconds per position")
+                Text(reduceMotion ? "Reduce Motion is on · use the arrows to explore the positions." : "Movement guide · 3 seconds per position")
                     .font(.caption).foregroundStyle(TrainingTheme.secondary)
             }.padding(16)
         }

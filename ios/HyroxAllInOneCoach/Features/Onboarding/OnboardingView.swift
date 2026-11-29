@@ -164,7 +164,7 @@ struct OnboardingView: View {
     private var coachIntro: some View {
         VStack(alignment: .leading, spacing: 22) {
             JourneyEmblem(symbol: "bubble.left.and.text.bubble.right", progress: 0.8, compact: true)
-            heading("Meet your AI coach.", detail: "Ask about pacing, station technique or how to adjust a session when you're short on time.")
+            heading("Meet your coach.", detail: "Ask about pacing, station technique or how to adjust a session when you're short on time.")
             benefit("Answers about your plan", detail: "The coach knows your level, goal and equipment.", symbol: "person.fill.questionmark")
             benefit("Race-day tips", detail: "Transitions, pacing splits and what to practise.", symbol: "flag.checkered")
             Text("The coach gives general training guidance, not medical advice.")

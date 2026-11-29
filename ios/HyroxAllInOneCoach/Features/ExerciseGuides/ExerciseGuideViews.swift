@@ -37,7 +37,7 @@ struct ExerciseGuideView: View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Keep in mind", systemImage: "info.circle").font(.headline)
             Text(exercise.cues).font(.body).foregroundStyle(TrainingTheme.secondary)
-            Text("AI-generated illustrations show general positions, not a precise technique standard. Use a comfortable range and light load. Stop if you feel pain; ask a qualified coach to check unfamiliar movements. Training alternatives are not official race movements.")
+            Text("Illustrations show general positions, not a precise technique standard. Use a comfortable range and light load. Stop if you feel pain; ask a qualified coach to check unfamiliar movements. Training alternatives are not official race movements.")
                 .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
         }.trainingPanel()
     }
@@ -79,7 +79,7 @@ struct ExerciseGuideLibraryView: View {
                 ExerciseDemoThumbnail(exercise: exercise, size: 76)
                 VStack(alignment: .leading, spacing: 5) {
                     Text(exercise.title).font(.headline).foregroundStyle(TrainingTheme.primary)
-                    Text(exercise.id == "rest" ? "Rest & breathing cues" : "Looping AI illustration")
+                    Text(exercise.id == "rest" ? "Rest & breathing cues" : "Looping illustration")
                         .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right").foregroundStyle(TrainingTheme.accent)
@@ -104,7 +104,7 @@ struct ExerciseGuidesTodayCard: View {
                     Text("Learn the movements").font(.headline).foregroundStyle(TrainingTheme.primary)
                     Text("See every exercise before you start.")
                         .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
-                    Text("AI pose demos · available offline")
+                    Text("Pose demos · available offline")
                         .font(.caption.weight(.semibold)).foregroundStyle(TrainingTheme.accent)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right").foregroundStyle(TrainingTheme.accent)

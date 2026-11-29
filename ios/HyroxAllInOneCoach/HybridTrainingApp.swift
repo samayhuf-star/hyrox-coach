@@ -33,6 +33,7 @@ struct TrainingRootView: View {
     let repository: TrainingRepository
     let engine: WorkoutSessionEngine
     @State private var enteredWithoutActiveSession: Bool
+    @State private var showingPaywallAfterOnboarding = false
 
     init(repository: TrainingRepository, engine: WorkoutSessionEngine) {
         self.repository = repository
@@ -50,6 +51,11 @@ struct TrainingRootView: View {
             }
         }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: repository.state.journey == nil)
+            .onChange(of: repository.state.journey == nil) { wasMissing, isMissing in
+                // Full-screen plans right after the last onboarding screen (first install only).
+                if wasMissing && !isMissing && !plus.isPlus { showingPaywallAfterOnboarding = true }
+            }
+            .fullScreenCover(isPresented: $showingPaywallAfterOnboarding) { PlusPaywallView() }
             .task {
                 engine.tick(notify: false)
                 while !Task.isCancelled {
