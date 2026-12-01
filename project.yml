@@ -60,7 +60,7 @@ targets:
           - CFBundleURLName: Coach sign-in
             CFBundleURLSchemes: [hybridcoach]
         ITSAppUsesNonExemptEncryption: false
-        OneSignalAppID: PENDING
+        OneSignalAppID: 6ca84499-126b-422c-9694-197cf8bdde2d
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchStoryboardName: LaunchScreen

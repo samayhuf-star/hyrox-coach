@@ -24,7 +24,7 @@ Standard RevenueCat package identifiers (`$rc_weekly`, `$rc_monthly`, `$rc_annua
 
 ## Push
 
-OneSignal starts only when an App ID is present. `EXPO_PUBLIC_ONESIGNAL_APP_ID` wins when it is set; otherwise the app uses `OneSignalAppID` in Info.plist. A missing value or `PENDING` skips initialization. The checked-in value is `PENDING` until the real App ID is added. This app is native Swift, so the iOS SDK (`OneSignalFramework`) is used.
+OneSignal starts only when an App ID is present. `EXPO_PUBLIC_ONESIGNAL_APP_ID` wins when it is set; otherwise the app uses `OneSignalAppID` in Info.plist. A missing value or `PENDING` skips initialization. The checked-in App ID is `6ca84499-126b-422c-9694-197cf8bdde2d`. This app is native Swift, so there is no `app.json` or `eas.json`; the Info.plist value is the production fallback. The iOS SDK (`OneSignalFramework`) is used.
 
 ## Server switch
 

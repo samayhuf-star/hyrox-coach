@@ -568,5 +568,9 @@ final class PaywallAndPushTests: XCTestCase {
             PushAppConfig.resolvedAppID(environmentValue: "22222222-2222-2222-2222-222222222222", configuredValue: "PENDING"),
             "22222222-2222-2222-2222-222222222222"
         )
+        XCTAssertEqual(
+            PushAppConfig.resolvedAppID(environmentValue: nil, configuredValue: "6ca84499-126b-422c-9694-197cf8bdde2d"),
+            "6ca84499-126b-422c-9694-197cf8bdde2d"
+        )
     }
 }
