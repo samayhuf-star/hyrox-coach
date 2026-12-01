@@ -31,8 +31,34 @@ final class PlusPurchaseStore {
         false
         #endif
     }
-    var monthly: Package? { packages.first { $0.packageType == .monthly } }
-    var annual: Package? { packages.first { $0.packageType == .annual } }
+    var monthly: Package? { package(for: .monthly) }
+    var annual: Package? { package(for: .yearly) }
+
+    func package(for kind: PlusPlanKind) -> Package? {
+        if let identified = packages.first(where: {
+            kind.matches(packageIdentifier: $0.identifier, productIdentifier: $0.storeProduct.productIdentifier)
+        }) {
+            return identified
+        }
+        return packages.first { package in
+            switch (kind, package.packageType) {
+            case (.weekly, .weekly), (.monthly, .monthly), (.yearly, .annual), (.lifetime, .lifetime): true
+            default: false
+            }
+        }
+    }
+
+    /// Day length of a free introductory offer, when the store reports one.
+    func trialDayCount(for package: Package) -> Int? {
+        guard let discount = package.storeProduct.introductoryDiscount,
+              discount.paymentMode == .freeTrial else { return nil }
+        switch discount.subscriptionPeriod.unit {
+        case .day: return discount.subscriptionPeriod.value
+        case .week: return discount.subscriptionPeriod.value * 7
+        case .month, .year: return nil
+        @unknown default: return nil
+        }
+    }
 
     func listen() async {
         guard !listening else { return }
@@ -56,13 +82,14 @@ final class PlusPurchaseStore {
         defer { isLoading = false; hasLoaded = true }
         do {
             let offerings = try await Purchases.shared.offerings()
-            packages = (offerings.offering(identifier: Self.offering)?.availablePackages ?? [])
-                .filter { $0.packageType == .annual || $0.packageType == .monthly }
+            let named = offerings.offering(identifier: Self.offering)?.availablePackages ?? []
+            let source = named.isEmpty ? (offerings.current?.availablePackages ?? []) : named
+            packages = source.filter { isPlusPackage($0) }
             if packages.isEmpty {
-                message = "Plans aren’t available yet. You can keep training for free and try again later."
+                message = "Live prices aren’t available yet. Standard prices are shown. Nothing is charged until the App Store confirms a purchase."
             }
         } catch {
-            message = "We couldn’t load the plans. Check your connection and try again. Free training is still available."
+            message = "We couldn’t load App Store prices. Standard prices are shown. Check your connection and try again. Nothing is charged until a purchase is confirmed."
         }
     }
     func purchase(_ package: Package) async {
@@ -93,7 +120,7 @@ final class PlusPurchaseStore {
         defer { isWorking = false }
         do {
             apply(try await Purchases.shared.restorePurchases())
-            message = isPlus ? "Your Hybrid Plus access is restored." : "No active Hybrid Plus subscription was found."
+            message = isPlus ? "Your Hybrid Plus access is restored." : "No active Hybrid Plus purchase was found."
         } catch {
             message = "We couldn’t restore purchases. Check your connection and try again."
         }
@@ -128,6 +155,17 @@ final class PlusPurchaseStore {
               let currency = package.storeProduct.currencyCode else { return nil }
         let monthlyPrice = package.storeProduct.price / Decimal(12)
         return monthlyPrice.formatted(.currency(code: currency))
+    }
+    private func isPlusPackage(_ package: Package) -> Bool {
+        if PlusPlanKind.allCases.contains(where: {
+            $0.matches(packageIdentifier: package.identifier, productIdentifier: package.storeProduct.productIdentifier)
+        }) {
+            return true
+        }
+        switch package.packageType {
+        case .weekly, .monthly, .annual, .lifetime: return true
+        default: return false
+        }
     }
     private func apply(_ info: CustomerInfo) {
         let entitlement = info.entitlements[Self.entitlement]

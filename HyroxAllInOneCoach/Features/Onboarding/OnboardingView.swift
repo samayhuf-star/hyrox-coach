@@ -6,15 +6,17 @@ struct OnboardingView: View {
     @AccessibilityFocusState private var headingFocused: Bool
     let repository: TrainingRepository
     var isReview = false
+    var onCompleted: () -> Void = {}
     @State private var page = 0
     @State private var movingForward = true
     @State private var preferences: AthletePreferences
     @State private var journey: TrainingJourney
     @State private var rebuildStarters: Bool
 
-    init(repository: TrainingRepository, isReview: Bool = false) {
+    init(repository: TrainingRepository, isReview: Bool = false, onCompleted: @escaping () -> Void = {}) {
         self.repository = repository
         self.isReview = isReview
+        self.onCompleted = onCompleted
         _preferences = State(initialValue: repository.preferences)
         _journey = State(initialValue: repository.state.journey ?? TrainingJourney())
         _rebuildStarters = State(initialValue: repository.createdFreshData && !isReview)
@@ -217,6 +219,7 @@ struct OnboardingView: View {
         if repository.completeOnboarding(preferences: prefs, journey: profile,
                                          rebuildStarters: !useCurrentSetup && rebuildStarters) {
             if isReview { dismiss() }
+            else { onCompleted() }
         }
     }
 }

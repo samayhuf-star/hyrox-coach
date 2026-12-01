@@ -9,6 +9,23 @@
 small stand-ins for UIKit and AudioToolbox (`LogicTests/Stubs`). The iOS app is still built from
 `HyroxAllInOneCoach.xcodeproj`. The SwiftUI screens are not covered by these tests.
 
+## Hybrid Plus plans
+
+The paywall reads localized prices from the RevenueCat offering `hybrid_plus` (or the current offering when that one is empty). Product identifiers:
+
+| Plan | Product ID | Fallback price | Trial |
+|---|---|---|---|
+| Weekly | `hybrid_plus_weekly` | $2.99/week | 7-day free trial |
+| Monthly | `hybrid_plus_monthly` | $5.99/month | 7-day free trial |
+| Yearly | `hybrid_plus_yearly` | $29.99/year | 7-day free trial |
+| Lifetime | `hybrid_plus_lifetime` | $39.99 one-time | None |
+
+Standard RevenueCat package identifiers (`$rc_weekly`, `$rc_monthly`, `$rc_annual`, `$rc_lifetime`) also map onto those plans. A new athlete sees this paywall after onboarding and can close it to use the free app.
+
+## Push
+
+OneSignal starts only when an App ID is present. `EXPO_PUBLIC_ONESIGNAL_APP_ID` wins when it is set; otherwise the app uses `OneSignalAppID` in Info.plist. A missing value or `PENDING` skips initialization. The checked-in value is `PENDING` until the real App ID is added. This app is native Swift, so the iOS SDK (`OneSignalFramework`) is used.
+
 ## Server switch
 
 `COACH_ALLOW_SANDBOX_PURCHASES=true` on the `ai-coach` function credits sandbox credit-pack

@@ -497,3 +497,76 @@ final class RaceContentTests: XCTestCase {
         XCTAssertEqual(Set(ExerciseCatalog.all.map(\.id)).count, ExerciseCatalog.all.count)
     }
 }
+
+final class PaywallAndPushTests: XCTestCase {
+    func testFourPlansUseTheStandardPricesAndTrial() {
+        XCTAssertEqual(PlusPlanKind.allCases.map(\.fallbackPriceLine), [
+            "$2.99/week", "$5.99/month", "$29.99/year", "$39.99 one-time"
+        ])
+        for kind in [PlusPlanKind.weekly, .monthly, .yearly] {
+            XCTAssertEqual(PlusPlanCopy.trialText(kind: kind, storeTrialDays: nil), "7-day free trial")
+            let disclosure = PlusPlanCopy.purchaseDisclosure(kind: kind, priceLine: kind.fallbackPriceLine, trialText: nil)
+            XCTAssertTrue(disclosure.contains("7-day free trial"))
+            XCTAssertTrue(disclosure.contains(kind.fallbackPriceLine))
+            XCTAssertTrue(disclosure.contains("renews automatically"))
+            XCTAssertTrue(disclosure.contains("at least 24 hours"))
+            XCTAssertTrue(disclosure.contains("Apple ID"))
+            XCTAssertTrue(disclosure.contains("unused portion of a free trial"))
+            XCTAssertFalse(disclosure.localizedCaseInsensitiveContains("medical"))
+            XCTAssertFalse(disclosure.localizedCaseInsensitiveContains("ai "))
+        }
+        let lifetime = PlusPlanCopy.purchaseDisclosure(kind: .lifetime, priceLine: PlusPlanKind.lifetime.fallbackPriceLine, trialText: nil)
+        XCTAssertNil(PlusPlanCopy.trialText(kind: .lifetime, storeTrialDays: 7))
+        XCTAssertTrue(lifetime.contains("$39.99 one-time"))
+        XCTAssertTrue(lifetime.contains("does not auto-renew"))
+        XCTAssertEqual(PlusPlanCopy.purchaseButtonTitle(kind: .yearly, trialText: nil, testStore: false), "Start 7-day free trial")
+        XCTAssertEqual(PlusPlanCopy.purchaseButtonTitle(kind: .lifetime, trialText: nil, testStore: false), "Get lifetime access")
+        XCTAssertTrue(PlusPlanCopy.renewalFooter.contains("7-day free trial"))
+        XCTAssertTrue(PlusPlanCopy.renewalFooter.contains("does not auto-renew"))
+    }
+
+    func testLivePriceReplacesTheFallbackAndStoreTrialLengthWins() {
+        XCTAssertEqual(PlusPlanCopy.priceLine(kind: .weekly, localizedPrice: "€2,99"), "€2,99/week")
+        XCTAssertEqual(PlusPlanCopy.priceLine(kind: .lifetime, localizedPrice: " $39.99 "), "$39.99 one-time")
+        XCTAssertEqual(PlusPlanCopy.priceLine(kind: .monthly, localizedPrice: " "), "$5.99/month")
+        XCTAssertEqual(PlusPlanCopy.trialText(kind: .monthly, storeTrialDays: 7), "7-day free trial")
+        XCTAssertEqual(PlusPlanCopy.trialText(kind: .monthly, storeTrialDays: 14), "14-day free trial")
+    }
+
+    func testPlanIdentifiersMapAllFourProducts() {
+        XCTAssertTrue(PlusPlanKind.weekly.matches(packageIdentifier: "$rc_weekly", productIdentifier: "other"))
+        XCTAssertTrue(PlusPlanKind.weekly.matches(packageIdentifier: "custom", productIdentifier: "hybrid_plus_weekly"))
+        XCTAssertTrue(PlusPlanKind.weekly.matches(packageIdentifier: "$rc_monthly", productIdentifier: "hybrid_plus_weekly"))
+        XCTAssertFalse(PlusPlanKind.monthly.matches(packageIdentifier: "$rc_monthly", productIdentifier: "hybrid_plus_weekly"))
+        XCTAssertTrue(PlusPlanKind.yearly.matches(packageIdentifier: "$rc_annual", productIdentifier: "x"))
+        XCTAssertTrue(PlusPlanKind.yearly.matches(packageIdentifier: "yearly", productIdentifier: "hybrid_plus_yearly"))
+        XCTAssertTrue(PlusPlanKind.lifetime.matches(packageIdentifier: "$rc_lifetime", productIdentifier: "hybrid_plus_lifetime"))
+        XCTAssertFalse(PlusPlanKind.weekly.matches(packageIdentifier: "$rc_monthly", productIdentifier: "hybrid_plus_monthly"))
+        XCTAssertFalse(PlusPlanKind.lifetime.matches(packageIdentifier: "weekly", productIdentifier: "hybrid_plus_weekly"))
+    }
+
+    func testPostOnboardingPaywallStaysPendingUntilDismissed() {
+        let defaults = UserDefaults(suiteName: "paywall-gate-tests")!
+        defaults.removePersistentDomain(forName: "paywall-gate-tests")
+        XCTAssertFalse(PostOnboardingPaywallGate.isPending(defaults))
+        PostOnboardingPaywallGate.markPending(defaults)
+        XCTAssertTrue(PostOnboardingPaywallGate.isPending(defaults))
+        PostOnboardingPaywallGate.clear(defaults)
+        XCTAssertFalse(PostOnboardingPaywallGate.isPending(defaults))
+    }
+
+    func testOneSignalAppIDNoOpsWhenMissingOrPending() {
+        XCTAssertNil(PushAppConfig.resolvedAppID(environmentValue: nil, configuredValue: nil))
+        XCTAssertNil(PushAppConfig.resolvedAppID(environmentValue: " ", configuredValue: "PENDING"))
+        XCTAssertNil(PushAppConfig.resolvedAppID(environmentValue: "pending", configuredValue: "11111111-1111-1111-1111-111111111111"))
+        XCTAssertNil(PushAppConfig.resolvedAppID(environmentValue: nil, configuredValue: "$(ONESIGNAL_APP_ID)"))
+        XCTAssertEqual(
+            PushAppConfig.resolvedAppID(environmentValue: nil, configuredValue: " 11111111-1111-1111-1111-111111111111 "),
+            "11111111-1111-1111-1111-111111111111"
+        )
+        XCTAssertEqual(
+            PushAppConfig.resolvedAppID(environmentValue: "22222222-2222-2222-2222-222222222222", configuredValue: "PENDING"),
+            "22222222-2222-2222-2222-222222222222"
+        )
+    }
+}

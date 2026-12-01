@@ -6,12 +6,12 @@ struct PlusPaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PlusPurchaseStore.self) private var store
-    @State private var selectedID = "$rc_annual"
+    @State private var selectedKind: PlusPlanKind = .yearly
     @State private var showingPrivacy = false
     @State private var showingManagement = false
     var focus: PlusFeature? = nil
+    var onClose: (() -> Void)? = nil
 
-    private var selected: Package? { store.packages.first { $0.identifier == selectedID } }
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -27,13 +27,18 @@ struct PlusPaywallView: View {
             .safeAreaInset(edge: .bottom) { actionBar }
             .background { TrainingBackdrop() }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close", action: close)
+                        .disabled(store.isWorking)
+                        .accessibilityLabel("Close")
+                }
+            }
             .sheet(isPresented: $showingPrivacy) { PlusPrivacyView() }
             .manageSubscriptionsSheet(isPresented: $showingManagement)
             .interactiveDismissDisabled(store.isWorking)
             .trainingScreen()
-            .task { await store.loadPlans(); chooseAvailablePlan() }
-            .onChange(of: store.packages.map(\.identifier)) { _, _ in chooseAvailablePlan() }
+            .task { await store.loadPlans() }
         }
     }
     private var hero: some View {
@@ -44,7 +49,7 @@ struct PlusPaywallView: View {
                 Text(store.isPlus ? "Your Plus.\nYour possibilities." : "Your training.\nYour way.")
                     .font(.largeTitle.weight(.bold)).tracking(-0.8)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(focus?.pitch ?? "Build your own sessions. See the bigger picture.")
+                Text(focus?.pitch ?? "Weekly, Monthly, or Yearly with a 7-day free trial. Or Lifetime, once.")
                     .font(.body).foregroundStyle(TrainingTheme.primary.opacity(0.85))
             }
             .padding(22).frame(maxWidth: .infinity, minHeight: 275, alignment: .leading)
@@ -67,43 +72,46 @@ struct PlusPaywallView: View {
         Label("Preview test store · Simulated purchases only. No real charges.", systemImage: "testtube.2")
             .font(.subheadline).foregroundStyle(TrainingTheme.mint).trainingPanel(padding: 14)
     }
-    @ViewBuilder private var plans: some View {
+    private var plans: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Choose your rhythm", subtitle: "Both plans include every Plus feature.")
+            SectionHeading(title: "Choose a plan", subtitle: "Weekly, Monthly, and Yearly include a 7-day free trial. Lifetime is one payment.")
             if store.isLoading && store.packages.isEmpty {
-                HStack { ProgressView(); Text("Loading available plans…").font(.body) }.frame(minHeight: 60)
-            } else if store.packages.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Monthly or annual. Your choice.").font(.headline)
-                    Text("Pricing isn’t available yet. Nothing will be charged here.").font(.subheadline).foregroundStyle(TrainingTheme.secondary)
-                }.trainingPanel()
-            } else {
-                if let annual = store.annual { planRow(annual, title: "Annual", period: "year", detail: "12 months of Hybrid Plus") }
-                if let monthly = store.monthly { planRow(monthly, title: "Monthly", period: "month", detail: "One month at a time") }
+                HStack { ProgressView(); Text("Loading App Store prices…").font(.body) }.frame(minHeight: 44)
+            }
+            ForEach(PlusPlanKind.allCases) { kind in
+                planRow(kind)
+            }
+            if store.packages.count < PlusPlanKind.allCases.count && !store.isLoading {
+                Text("Plans without an App Store price yet show the standard price. Nothing is charged until a purchase is confirmed.")
+                    .font(.footnote).foregroundStyle(TrainingTheme.secondary)
             }
             if let message = store.message { Text(message).font(.subheadline).foregroundStyle(TrainingTheme.secondary) }
         }
     }
-    private func planRow(_ package: Package, title: String, period: String, detail: String) -> some View {
-        let chosen = selectedID == package.identifier
+    private func planRow(_ kind: PlusPlanKind) -> some View {
+        let package = store.package(for: kind)
+        let priceLine = PlusPlanCopy.priceLine(kind: kind, localizedPrice: package?.storeProduct.localizedPriceString)
+        let trial = PlusPlanCopy.trialText(kind: kind, storeTrialDays: package.flatMap { store.trialDayCount(for: $0) })
+        let chosen = selectedKind == kind
         return Button {
-            withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.85)) { selectedID = package.identifier }
+            withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.85)) { selectedKind = kind }
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(title).font(.headline)
+                    Text(kind.title).font(.headline)
                     Spacer()
-                    if let savings = store.savings(for: package), savings > 0 { StatusPill(text: "Save ≈\(savings)%") }
+                    if let trial { StatusPill(text: trial) }
+                    if let savings = yearlySavings(for: kind) { StatusPill(text: "Save ≈\(savings)%") }
                     Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
                         .font(.title2).foregroundStyle(TrainingTheme.accent).accessibilityHidden(true)
                 }
-                Text("\(package.storeProduct.localizedPriceString) / \(period)").font(.title2.weight(.bold))
-                if let equivalent = store.monthlyEquivalent(for: package) {
-                    Text("Approx. \(equivalent)/month · Billed annually")
+                Text(priceLine).font(.title2.weight(.bold))
+                if kind == .yearly, let equivalent = package.flatMap({ store.monthlyEquivalent(for: $0) }) {
+                    Text("Approx. \(equivalent)/month · Billed yearly")
                         .font(.subheadline.weight(.medium)).foregroundStyle(TrainingTheme.accent)
                 }
-                Text("\(detail) · Renews automatically").font(.subheadline).foregroundStyle(TrainingTheme.secondary)
-                if let savings = store.savings(for: package), savings > 0 {
+                Text(kind.renewalDetail).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+                if let savings = yearlySavings(for: kind), savings > 0 {
                     Text("About \(savings)% less than 12 monthly payments.")
                         .font(.footnote).foregroundStyle(TrainingTheme.secondary)
                 }
@@ -114,6 +122,7 @@ struct PlusPaywallView: View {
         }
         .buttonStyle(.plain).foregroundStyle(TrainingTheme.primary)
         .accessibilityAddTraits(chosen ? .isSelected : [])
+        .accessibilityLabel("\(kind.title), \(kind.lengthLabel), \(priceLine)\(trial.map { ", \($0)" } ?? "")")
     }
     private var membership: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -121,35 +130,44 @@ struct PlusPaywallView: View {
             Text("Your builder and progress insights are unlocked. Thank you for supporting Hybrid Training.").font(.body)
             if let date = store.expiration {
                 Text("\(store.willRenew ? "Renews" : "Access until") \(date.formatted(date: .abbreviated, time: .omitted))").font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+                Button("Manage subscription") { showingManagement = true }.frame(minHeight: 44)
+            } else {
+                Text("Your access does not expire.").font(.subheadline).foregroundStyle(TrainingTheme.secondary)
             }
-            Button("Manage subscription") { showingManagement = true }.frame(minHeight: 44)
             if let message = store.message { Text(message).font(.subheadline) }
         }.trainingPanel()
     }
     private var actionBar: some View {
         VStack(spacing: 10) {
-            if store.isWorking || store.isLoading {
+            if store.isWorking || (store.isLoading && store.packages.isEmpty) {
                 HStack { ProgressView(); Text(store.isWorking ? "Waiting for confirmation…" : "Loading plans…") }
                     .font(.headline).frame(maxWidth: .infinity, minHeight: 56)
             } else if store.isPlus {
-                Button("Enjoy Hybrid Plus") { dismiss() }.buttonStyle(TrainingButtonStyle())
-            } else if let selected {
+                Button("Enjoy Hybrid Plus", action: close).buttonStyle(TrainingButtonStyle())
+            } else if let package = store.package(for: selectedKind) {
                 Button {
-                    Task { await store.purchase(selected) }
-                } label: { Label(PlusPurchaseStore.isTestStore ? "Test Hybrid Plus purchase" : "Get Hybrid Plus", systemImage: "sparkles") }
-                    .buttonStyle(TrainingButtonStyle())
-                Text("\(selected.storeProduct.localizedPriceString) billed \(selected.packageType == .annual ? "annually" : "monthly"). Auto-renews; cancel in Apple subscription settings.")
-                    .font(.caption).foregroundStyle(TrainingTheme.secondary).multilineTextAlignment(.center)
+                    Task { await store.purchase(package) }
+                } label: {
+                    Label(PlusPlanCopy.purchaseButtonTitle(kind: selectedKind, trialText: selectedTrialText, testStore: PlusPurchaseStore.isTestStore), systemImage: "sparkles")
+                }
+                .buttonStyle(TrainingButtonStyle())
             } else {
                 Button("Try loading plans again") { Task { await store.loadPlans() } }.buttonStyle(TrainingButtonStyle())
             }
-            if !store.isPlus { Button("Keep training for free") { dismiss() }.font(.subheadline).frame(minHeight: 32) }
+            if !store.isPlus {
+                Text(selectedDisclosure)
+                    .font(.caption).foregroundStyle(TrainingTheme.secondary).multilineTextAlignment(.center)
+                Button("Keep training for free", action: close)
+                    .font(.subheadline).frame(minHeight: 44)
+                    .disabled(store.isWorking)
+                    .accessibilityHint("Closes this screen and opens the free app")
+            }
         }
         .padding(.horizontal, 20).padding(.vertical, 12).background(TrainingTheme.background)
     }
     private var policies: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("No trial. No pressure. Subscriptions renew automatically unless canceled at least 24 hours before the current period ends. Payment is charged at confirmation. Manage or cancel in your Apple account settings.")
+            Text(PlusPlanCopy.renewalFooter)
                 .font(.footnote).foregroundStyle(TrainingTheme.secondary)
             Text("Your saved workouts and history remain yours if you cancel. Creating or editing custom templates and viewing Plus insights require active Plus access.")
                 .font(.footnote).foregroundStyle(TrainingTheme.secondary)
@@ -163,12 +181,26 @@ struct PlusPaywallView: View {
     }
     @ViewBuilder private var policyButtons: some View {
         if !store.isWorking {
-            Button("Restore purchases") { Task { await store.restore() } }.frame(minHeight: 44)
+            Button("Restore Purchases") { Task { await store.restore() } }.frame(minHeight: 44)
         }
-        Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!).frame(minHeight: 44)
-        Button("Privacy") { showingPrivacy = true }.frame(minHeight: 44)
+        Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+            .frame(minHeight: 44)
+            .accessibilityLabel("Terms of Use")
+        Button("Privacy Policy") { showingPrivacy = true }.frame(minHeight: 44)
     }
-    private func chooseAvailablePlan() {
-        if selected == nil { selectedID = store.annual?.identifier ?? store.monthly?.identifier ?? "$rc_annual" }
+    private var selectedTrialText: String? {
+        let package = store.package(for: selectedKind)
+        return PlusPlanCopy.trialText(kind: selectedKind, storeTrialDays: package.flatMap { store.trialDayCount(for: $0) })
+    }
+    private var selectedDisclosure: String {
+        let priceLine = PlusPlanCopy.priceLine(kind: selectedKind, localizedPrice: store.package(for: selectedKind)?.storeProduct.localizedPriceString)
+        return PlusPlanCopy.purchaseDisclosure(kind: selectedKind, priceLine: priceLine, trialText: selectedTrialText)
+    }
+    private func yearlySavings(for kind: PlusPlanKind) -> Int? {
+        guard kind == .yearly, let annual = store.annual else { return nil }
+        return store.savings(for: annual)
+    }
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
     }
 }
