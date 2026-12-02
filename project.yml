@@ -24,6 +24,9 @@ packages:
   RevenueCat:
     url: https://github.com/RevenueCat/purchases-ios.git
     from: 5.43.0
+  OneSignal:
+    url: https://github.com/OneSignal/OneSignal-XCFramework.git
+    from: 5.8.1
 
 targets:
   HyroxAllInOneCoach:
@@ -36,6 +39,8 @@ targets:
     dependencies:
       - package: RevenueCat
         product: RevenueCat
+      - package: OneSignal
+        product: OneSignalFramework
     sources:
       - path: HyroxAllInOneCoach
     info:
@@ -55,6 +60,7 @@ targets:
           - CFBundleURLName: Coach sign-in
             CFBundleURLSchemes: [hybridcoach]
         ITSAppUsesNonExemptEncryption: false
+        OneSignalAppID: 6ca84499-126b-422c-9694-197cf8bdde2d
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchStoryboardName: LaunchScreen

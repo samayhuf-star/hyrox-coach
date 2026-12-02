@@ -108,7 +108,7 @@ struct CustomWorkoutBuilderView: View {
             .background(TrainingTheme.background)
     }
     private func save() {
-        guard plus.isPlus else { validation = "An active Hybrid Plus subscription is needed to save a custom template."; return }
+        guard plus.isPlus else { validation = "Hybrid Plus is needed to save a custom template."; return }
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty, title.count <= 80 else { validation = "Give your workout a name of 1–80 characters."; return }
         guard draft.purpose.count <= 500 else { validation = "Keep the purpose under 500 characters."; return }

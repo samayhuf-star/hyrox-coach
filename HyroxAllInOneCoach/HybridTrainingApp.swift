@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct HybridTrainingApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var repository: TrainingRepository
     @State private var engine: WorkoutSessionEngine
     @State private var plus = PlusPurchaseStore()
@@ -32,23 +33,35 @@ struct TrainingRootView: View {
     let repository: TrainingRepository
     let engine: WorkoutSessionEngine
     @State private var enteredWithoutActiveSession: Bool
+    @State private var gatePaywall: Bool
 
     init(repository: TrainingRepository, engine: WorkoutSessionEngine) {
         self.repository = repository
         self.engine = engine
         _enteredWithoutActiveSession = State(initialValue: repository.active == nil)
+        _gatePaywall = State(initialValue: PostOnboardingPaywallGate.isPending())
+    }
+    private var needsOnboarding: Bool {
+        repository.isReadable && repository.state.journey == nil && enteredWithoutActiveSession && engine.active == nil
     }
     var body: some View {
         Group {
-            if repository.isReadable && repository.state.journey == nil && enteredWithoutActiveSession && engine.active == nil {
-                OnboardingView(repository: repository)
+            if needsOnboarding {
+                OnboardingView(repository: repository, onCompleted: finishOnboarding)
+                    .transition(.opacity)
+            } else if gatePaywall && !plus.isPlus {
+                PlusPaywallView(onClose: dismissPaywall)
                     .transition(.opacity)
             } else {
                 TodayView(repository: repository, engine: engine)
                     .transition(.opacity)
             }
         }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: repository.state.journey == nil)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: needsOnboarding)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: gatePaywall && !plus.isPlus)
+            .onChange(of: plus.isPlus) { _, isPlus in
+                if isPlus { dismissPaywall() }
+            }
             .task {
                 engine.tick(notify: false)
                 while !Task.isCancelled {
@@ -63,5 +76,16 @@ struct TrainingRootView: View {
                     Task { await plus.refresh() }
                 }
             }
+    }
+    private func finishOnboarding() {
+        if plus.isPlus { dismissPaywall() }
+        else {
+            PostOnboardingPaywallGate.markPending()
+            gatePaywall = true
+        }
+    }
+    private func dismissPaywall() {
+        PostOnboardingPaywallGate.clear()
+        gatePaywall = false
     }
 }
