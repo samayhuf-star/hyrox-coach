@@ -2,8 +2,8 @@ import Foundation
 import Security
 
 struct CoachAPI: Sendable {
-    static let base = URL(string: "https://bmproxvtagkaomdyijao.supabase.co")!
-    static let publicKey = "sb_publishable_DlOGjGZlj8UePaNo4RMFRQ_2UcP8sIH"
+    static let base = URL(string: "https://ajnygqqhjwubkbxfqivn.supabase.co")!
+    static let publicKey = "sb_publishable_hba_CAzvdcBCfNikgB_Fqw_7Cp-F1Je"
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 90
