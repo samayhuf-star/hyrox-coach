@@ -74,8 +74,8 @@ struct CoachPackCard: View {
     }
 }
 
-#if DEBUG
-/// Debug-only: the credit wallet with both packs at their App Store prices, used to capture
+#if REVIEW_SCREENSHOT
+/// Screenshot builds only (REVIEW_SCREENSHOT flag, never set in App Store builds): the credit wallet with both packs at their App Store prices, used to capture
 /// the App Review screenshot on a simulator (launch argument -coachWalletPreview).
 struct CoachWalletReviewPreview: View {
     var body: some View {

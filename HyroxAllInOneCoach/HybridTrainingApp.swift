@@ -15,7 +15,7 @@ struct HybridTrainingApp: App {
     }
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
+            #if REVIEW_SCREENSHOT
             if ProcessInfo.processInfo.arguments.contains("-coachWalletPreview") {
                 CoachWalletReviewPreview().trainingScreen()
             } else { root }

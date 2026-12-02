@@ -33,8 +33,8 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild build -project HyroxAllInOneCoach.xcodeproj -scheme HyroxAllInOneCoach -configuration Debug \
-            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
+          xcodebuild build -project HyroxAllInOneCoach.xcodeproj -scheme HyroxAllInOneCoach -configuration Release \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=REVIEW_SCREENSHOT \
             > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/build.log" | head -40; tail -n 60 "$RUNNER_TEMP/build.log"; exit 1; }
       - name: Screenshot
         run: |
@@ -42,7 +42,7 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name "*.app" | head -1)
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator" -maxdepth 1 -name "*.app" | head -1)
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" com.superapp.hyroxallinonecoachyzr40 -coachWalletPreview
           sleep 15
