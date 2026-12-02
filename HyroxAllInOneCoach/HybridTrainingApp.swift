@@ -15,6 +15,16 @@ struct HybridTrainingApp: App {
     }
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-coachWalletPreview") {
+                CoachWalletReviewPreview().trainingScreen()
+            } else { root }
+            #else
+            root
+            #endif
+        }
+    }
+    private var root: some View {
             TrainingRootView(repository: repository, engine: engine)
                 .environment(plus)
                 .environment(coach)
@@ -22,7 +32,6 @@ struct HybridTrainingApp: App {
                 .task { await plus.refresh() }
                 .task { await plus.listen() }
                 .trainingScreen()
-        }
     }
 }
 

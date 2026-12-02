@@ -53,11 +53,47 @@ struct CoachWalletView: View {
     }
     private func pack(_ package: Package) -> some View {
         let count = package.storeProduct.productIdentifier == "coach_credits_50" ? 50 : 150
-        return VStack(alignment: .leading, spacing: 14) {
+        return CoachPackCard(count: count, price: package.storeProduct.localizedPriceString, purchasing: coach.purchasing,
+                             disabled: coach.purchasing || coach.sending || coach.busy) { Task { await coach.purchase(package, plus: plus) } }
+    }
+}
+
+struct CoachPackCard: View {
+    let count: Int
+    let price: String
+    let purchasing: Bool
+    let disabled: Bool
+    let action: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
             Text("\(count) Coach credits").font(.title3.bold())
-            Text("\(package.storeProduct.localizedPriceString) · One-time purchase").font(.headline)
-            Button { Task { await coach.purchase(package, plus: plus) } } label: { Text(coach.purchasing ? "Confirming…" : "Buy \(count) credits") }
-                .buttonStyle(TrainingButtonStyle()).disabled(coach.purchasing || coach.sending || coach.busy)
+            Text("\(price) · One-time purchase").font(.headline)
+            Button(action: action) { Text(purchasing ? "Confirming…" : "Buy \(count) credits") }
+                .buttonStyle(TrainingButtonStyle()).disabled(disabled)
         }.trainingPanel()
     }
 }
+
+#if DEBUG
+/// Debug-only: the credit wallet with both packs at their App Store prices, used to capture
+/// the App Review screenshot on a simulator (launch argument -coachWalletPreview).
+struct CoachWalletReviewPreview: View {
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    Text("More conversation, on your terms.").font(.title2.bold())
+                    Text("One-time packs. No subscription. Purchased credits never expire and are used after your monthly free credits.")
+                        .foregroundStyle(TrainingTheme.secondary)
+                    CoachPackCard(count: 50, price: "$5.99", purchasing: false, disabled: false) {}
+                    CoachPackCard(count: 150, price: "$14.99", purchasing: false, disabled: false) {}
+                    Text("No automatic purchases. A failed reply costs nothing. Refunded packs are deducted from your purchased balance, including any credits already used.")
+                        .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+                }.padding(20)
+            }.background { TrainingBackdrop() }.trainingScreen()
+                .navigationTitle("Credit wallet").navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") {} } }
+        }
+    }
+}
+#endif
