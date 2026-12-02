@@ -11,7 +11,22 @@ struct WorkoutPlayerView: View {
     @State private var guide: Exercise?
 
     var body: some View {
-        Group {
+        content
+            .interactiveDismissDisabled()
+            .sheet(item: $guide) { (exercise: Exercise) in ExerciseGuideView(exercise: exercise, sessionPaused: true) }
+            .onAppear { setIdleTimer(keepAwake: workoutInProgress) }
+            .onDisappear { setIdleTimer(keepAwake: false) }
+            .onChange(of: summaryID) { (_: UUID?, id: UUID?) in setIdleTimer(keepAwake: id == nil) }
+            .onChange(of: scenePhase) { (_: ScenePhase, phase: ScenePhase) in
+                setIdleTimer(keepAwake: phase == .active && workoutInProgress)
+            }
+    }
+
+    private var workoutInProgress: Bool { engine.active?.summary == nil }
+    private var summaryID: UUID? { engine.active?.summary?.id }
+    private func setIdleTimer(keepAwake: Bool) { UIApplication.shared.isIdleTimerDisabled = keepAwake }
+
+    @ViewBuilder private var content: some View {
             if let record = engine.active?.summary {
                 WorkoutSummaryView(repository: repository, engine: engine, record: record, isNew: true)
                     .id(record.id)
@@ -26,15 +41,6 @@ struct WorkoutPlayerView: View {
                     }
                 }
             }
-        }
-        .interactiveDismissDisabled()
-        .sheet(item: $guide) { ExerciseGuideView(exercise: $0, sessionPaused: true) }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = engine.active?.summary == nil }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
-        .onChange(of: engine.active?.summary?.id) { _, id in UIApplication.shared.isIdleTimerDisabled = id == nil }
-        .onChange(of: scenePhase) { _, phase in
-            UIApplication.shared.isIdleTimerDisabled = phase == .active && engine.active?.summary == nil
-        }
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private func player(session: ActiveSession, current: ExpandedStep) -> some View {
