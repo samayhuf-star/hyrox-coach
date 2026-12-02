@@ -125,7 +125,15 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 100
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$RUNNER_TEMP/export.log" 2>&1 || {
+              tail -n 100 "$RUNNER_TEMP/export.log"
+              # Surface the upload errors as annotations so they can be read without the full log.
+              grep -iE "error|failed|invalid|denied|exists|redundant" "$RUNNER_TEMP/export.log" | sort -u | head -n 30 | while IFS= read -r line; do
+                echo "::error::$line"
+              done
+              exit 1
+            }
+          tail -n 40 "$RUNNER_TEMP/export.log"
       - name: Remove key
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys"

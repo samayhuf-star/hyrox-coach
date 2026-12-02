@@ -11,30 +11,37 @@ struct WorkoutPlayerView: View {
     @State private var guide: Exercise?
 
     var body: some View {
-        Group {
-            if let record = engine.active?.summary {
-                WorkoutSummaryView(repository: repository, engine: engine, record: record, isNew: true)
-                    .id(record.id)
-            } else {
-                NavigationStack {
-                    if let session = engine.active, let current = session.current {
-                        player(session: session, current: current).trainingScreen()
-                    } else {
-                        ContentUnavailableView("You’re all set", systemImage: "checkmark.circle")
-                            .onAppear { dismiss() }
-                            .trainingScreen()
-                    }
-                }
-            }
+        content
+            .interactiveDismissDisabled()
+            .sheet(item: $guide) { ExerciseGuideView(exercise: $0, sessionPaused: true) }
+            .onAppear { setIdleTimer(active: true) }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+            .onChange(of: summaryID) { _, _ in setIdleTimer(active: true) }
+            .onChange(of: scenePhase) { _, phase in setIdleTimer(active: phase == .active) }
+    }
+    // Split out of `body` so the compiler can type-check it in reasonable time.
+    @ViewBuilder private var content: some View {
+        if let record = engine.active?.summary {
+            WorkoutSummaryView(repository: repository, engine: engine, record: record, isNew: true)
+                .id(record.id)
+        } else {
+            NavigationStack { liveSession }
         }
-        .interactiveDismissDisabled()
-        .sheet(item: $guide) { ExerciseGuideView(exercise: $0, sessionPaused: true) }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = engine.active?.summary == nil }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
-        .onChange(of: engine.active?.summary?.id) { _, id in UIApplication.shared.isIdleTimerDisabled = id == nil }
-        .onChange(of: scenePhase) { _, phase in
-            UIApplication.shared.isIdleTimerDisabled = phase == .active && engine.active?.summary == nil
+    }
+    @ViewBuilder private var liveSession: some View {
+        if let session = engine.active, let current = session.current {
+            player(session: session, current: current).trainingScreen()
+        } else {
+            ContentUnavailableView("You’re all set", systemImage: "checkmark.circle")
+                .onAppear { dismiss() }
+                .trainingScreen()
         }
+    }
+    private var summaryID: UUID? { engine.active?.summary?.id }
+    /// Keeps the screen awake while a workout is running and the app is in front.
+    private func setIdleTimer(active: Bool) {
+        let running: Bool = engine.active?.summary == nil
+        UIApplication.shared.isIdleTimerDisabled = active && running
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private func player(session: ActiveSession, current: ExpandedStep) -> some View {
