@@ -497,3 +497,90 @@ final class RaceContentTests: XCTestCase {
         XCTAssertEqual(Set(ExerciseCatalog.all.map(\.id)).count, ExerciseCatalog.all.count)
     }
 }
+
+final class RedesignModelTests: XCTestCase {
+    /// Journeys saved before the Dec 2026 onboarding have no race, division or constraint answers.
+    func testJourneyFromEarlierVersionStillDecodes() throws {
+        let json = #"{"goal":"raceReady","weeklyDays":4,"rewardsEnabled":false}"#
+        let journey = try JSONDecoder().decode(TrainingJourney.self, from: Data(json.utf8))
+        XCTAssertEqual(journey.goal, .raceReady)
+        XCTAssertEqual(journey.weeklyDays, 4)
+        XCTAssertFalse(journey.rewardsEnabled)
+        XCTAssertNil(journey.raceIntent)
+        XCTAssertNil(journey.division)
+        XCTAssertNil(journey.constraints)
+    }
+
+    func testNewOnboardingAnswersRoundTrip() throws {
+        var journey = TrainingJourney()
+        journey.raceIntent = .booked
+        journey.raceDate = Date(timeIntervalSince1970: 1_800_000_000)
+        journey.division = .light
+        journey.constraints = [.knees, .returning]
+        let enc = JSONEncoder(); enc.dateEncodingStrategy = .millisecondsSince1970
+        let dec = JSONDecoder(); dec.dateDecodingStrategy = .millisecondsSince1970
+        XCTAssertEqual(try dec.decode(TrainingJourney.self, from: enc.encode(journey)), journey)
+    }
+
+    func testRaceCountdownOnlyForBookedFutureDates() {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 5, hour: 18))!
+        var journey = TrainingJourney()
+        journey.raceIntent = .booked
+        journey.raceDate = calendar.date(from: DateComponents(year: 2026, month: 12, day: 28, hour: 7))!
+        XCTAssertEqual(journey.daysToRace(now: now, calendar: calendar), 23)
+        journey.raceDate = calendar.date(from: DateComponents(year: 2026, month: 12, day: 1))!
+        XCTAssertNil(journey.daysToRace(now: now, calendar: calendar), "past races don't count down")
+        journey.raceIntent = .soon
+        journey.raceDate = calendar.date(from: DateComponents(year: 2027, month: 1, day: 1))!
+        XCTAssertNil(journey.daysToRace(now: now, calendar: calendar), "only a booked race counts down")
+    }
+
+    func testStationLibraryCoversAllEightStationsAndTheRun() {
+        XCTAssertEqual(StationGuide.stations.map(\.number), [1, 2, 3, 4, 5, 6, 7, 8])
+        XCTAssertEqual(StationGuide.all.count, 9)
+        XCTAssertEqual(StationGuide.run.exerciseID, "run")
+        let catalog = Set(ExerciseCatalog.all.map(\.id))
+        for station in StationGuide.all {
+            XCTAssertTrue(catalog.contains(station.exerciseID), "\(station.id) uses an unknown exercise")
+            for id in station.substitutionIDs { XCTAssertTrue(catalog.contains(id), "\(station.id) substitute \(id)") }
+            XCTAssertEqual(station.exercise.equipment, station.equipment, "\(station.id) equipment matches the catalog")
+        }
+    }
+
+    /// Station pages list the workouts that train them, with or without the equipment.
+    @MainActor func testStationsAreFoundInWorkoutsWithAndWithoutEquipment() async {
+        var full = AthletePreferences(); full.equipment = Set(Equipment.allCases)
+        var none = AthletePreferences(); none.equipment = []
+        for preferences in [full, none] {
+            let rehearsal = WorkoutFactory.make(.raceRehearsal, preferences: preferences)
+            for station in StationGuide.all {
+                XCTAssertTrue(station.isTrained(by: rehearsal), "\(station.id) in race rehearsal, kit \(preferences.equipment.count)")
+            }
+        }
+        let easy = WorkoutFactory.make(.easy, preferences: full)
+        XCTAssertFalse(StationGuide.find("wallball")!.isTrained(by: easy))
+    }
+
+    func testActiveWeekStreakCountsWholeWeeksAndForgivesTheCurrentOne() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.firstWeekday = 2
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12))! // Wednesday
+        func session(daysAgo: Int, completed: Bool = true) -> SessionRecord {
+            let start = calendar.date(byAdding: .day, value: -daysAgo, to: now)!
+            let workout = WorkoutFactory.make(.easy, preferences: AthletePreferences())
+            let result = StepResult(id: "a", status: completed ? .completed : .skipped, elapsedSeconds: 60)
+            return SessionRecord(id: UUID(), workout: workout, startedAt: start, endedAt: start.addingTimeInterval(1200),
+                                 durationSeconds: 1200, results: [result], endedEarly: false, note: "")
+        }
+        XCTAssertEqual(TrainingStreak.activeWeeks(sessions: [], now: now, calendar: calendar), 0)
+        // Last week and the week before, nothing yet this week: still a two-week streak.
+        XCTAssertEqual(TrainingStreak.activeWeeks(sessions: [session(daysAgo: 7), session(daysAgo: 14)], now: now, calendar: calendar), 2)
+        // This week too.
+        XCTAssertEqual(TrainingStreak.activeWeeks(sessions: [session(daysAgo: 1), session(daysAgo: 7), session(daysAgo: 14)], now: now, calendar: calendar), 3)
+        // A gap ends it; skipped-only sessions don't count.
+        XCTAssertEqual(TrainingStreak.activeWeeks(sessions: [session(daysAgo: 1), session(daysAgo: 14)], now: now, calendar: calendar), 1)
+        XCTAssertEqual(TrainingStreak.activeWeeks(sessions: [session(daysAgo: 1, completed: false)], now: now, calendar: calendar), 0)
+        XCTAssertEqual(TrainingStreak.minutesThisWeek(sessions: [session(daysAgo: 1), session(daysAgo: 7)], now: now, calendar: calendar), 20, accuracy: 0.01)
+    }
+}

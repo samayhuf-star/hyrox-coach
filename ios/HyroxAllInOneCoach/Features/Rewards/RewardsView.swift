@@ -12,17 +12,17 @@ struct JourneyProgressCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 18) {
                 HStack {
-                    Eyebrow(text: "Your momentum", color: TrainingTheme.mint)
+                    Eyebrow(text: "Your momentum", color: TrainingTheme.accent)
                     Spacer()
                     Image(systemName: "arrow.up.right").font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 }
                 levelSummary
                 ProgressView(value: Double(appeared || reduceMotion ? rewards.levelXP : 0), total: 250)
-                    .tint(TrainingTheme.mint).accessibilityHidden(true)
+                    .tint(TrainingTheme.accent).accessibilityHidden(true)
                 HStack(alignment: .top) {
                     Text("\(rewards.nextLevelXP) XP to your next level")
                     Spacer(minLength: 6)
-                    Text("\(days) / \(journey.weeklyDays) days").foregroundStyle(TrainingTheme.mint)
+                    Text("\(days) / \(journey.weeklyDays) days").foregroundStyle(TrainingTheme.accent)
                 }.font(.caption).foregroundStyle(TrainingTheme.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading).trainingPanel()
@@ -37,9 +37,9 @@ struct JourneyProgressCard: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 16))
         return layout {
             ZStack {
-                Circle().stroke(TrainingTheme.mint.opacity(0.14), lineWidth: 5)
+                Circle().stroke(TrainingTheme.accent.opacity(0.14), lineWidth: 5)
                 Circle().trim(from: 0, to: Double(appeared || reduceMotion ? rewards.levelXP : 0) / 250)
-                    .stroke(TrainingTheme.mint.gradient, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .stroke(TrainingTheme.accent.gradient, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text("\(rewards.level)").font(.title2.weight(.bold).monospacedDigit())
             }.frame(width: 64, height: 64).accessibilityHidden(true)
@@ -86,10 +86,10 @@ struct RewardsView: View {
             JourneyEmblem(symbol: "bolt.fill", progress: Double(rewards.levelXP) / 250, compact: true)
             StatusPill(text: "Level \(rewards.level)")
             Text(rewards.levelTitle).font(.title.weight(.bold)).multilineTextAlignment(.center)
-            Text("\(rewards.totalXP) XP").font(.title2.monospacedDigit().weight(.semibold)).foregroundStyle(TrainingTheme.mint)
+            Text("\(rewards.totalXP) XP").font(.title2.monospacedDigit().weight(.semibold)).foregroundStyle(TrainingTheme.accent)
             Text("\(rewards.nextLevelXP) XP to level \(rewards.level + 1)")
                 .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
-            ProgressView(value: Double(rewards.levelXP), total: 250).tint(TrainingTheme.mint)
+            ProgressView(value: Double(rewards.levelXP), total: 250).tint(TrainingTheme.accent)
                 .accessibilityLabel("Level progress").accessibilityValue("\(rewards.levelXP) of 250 XP")
         }.frame(maxWidth: .infinity).trainingPanel()
     }
@@ -100,7 +100,7 @@ struct RewardsView: View {
             HStack {
                 SectionHeading(title: "Your weekly rhythm", subtitle: journey.goal.title)
                 Image(systemName: complete ? "checkmark.circle.fill" : "calendar")
-                    .font(.title2).foregroundStyle(TrainingTheme.mint).accessibilityHidden(true)
+                    .font(.title2).foregroundStyle(TrainingTheme.accent).accessibilityHidden(true)
             }
             HStack(spacing: 10) {
                 ForEach(0..<journey.weeklyDays, id: \.self) { day in
@@ -108,7 +108,7 @@ struct RewardsView: View {
                         .font(.title3.weight(.semibold))
                         .frame(maxWidth: .infinity).frame(height: 48)
                         .foregroundStyle(day < days ? TrainingTheme.background : TrainingTheme.secondary)
-                        .background(day < days ? TrainingTheme.mint : TrainingTheme.background,
+                        .background(day < days ? TrainingTheme.success : TrainingTheme.background,
                                     in: RoundedRectangle(cornerRadius: 12))
                 }
             }.accessibilityElement(children: .ignore).accessibilityLabel("\(days) of \(journey.weeklyDays) training days this week")
@@ -137,17 +137,17 @@ struct BadgeRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: badge.symbol).font(.title2)
-                .foregroundStyle(badge.earned ? TrainingTheme.mint : TrainingTheme.secondary)
+                .foregroundStyle(badge.earned ? TrainingTheme.success : TrainingTheme.secondary)
                 .frame(width: 52, height: 58)
-                .background(badge.earned ? TrainingTheme.mint.opacity(0.1) : TrainingTheme.background,
+                .background(badge.earned ? TrainingTheme.success.opacity(0.1) : TrainingTheme.background,
                             in: RoundedRectangle(cornerRadius: 15)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 7) {
                 Text(badge.title).font(.headline)
                 Text(badge.detail).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 if badge.earned {
-                    Label("Earned", systemImage: "checkmark").font(.caption.weight(.semibold)).foregroundStyle(TrainingTheme.mint)
+                    Label("Earned", systemImage: "checkmark").font(.caption.weight(.semibold)).foregroundStyle(TrainingTheme.success)
                 } else {
-                    ProgressView(value: badge.progress).tint(TrainingTheme.mint).accessibilityHidden(true)
+                    ProgressView(value: badge.progress).tint(TrainingTheme.accent).accessibilityHidden(true)
                     Text("\(min(badge.current, badge.target)) / \(badge.target)").font(.caption.monospacedDigit())
                         .foregroundStyle(TrainingTheme.secondary)
                 }
@@ -166,13 +166,13 @@ struct RewardCelebrationView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     emblem
-                    Eyebrow(text: "Workout saved", color: TrainingTheme.mint)
+                    Eyebrow(text: "Workout saved", color: TrainingTheme.accent)
                     Text(receipt.leveledUp ? "A new level.\nA stronger foundation." : "A little effort.\nA real step forward.")
                         .font(.trainingDisplay()).textCase(.uppercase).multilineTextAlignment(.center)
                     Text("+\(receipt.points) XP").font(.largeTitle.monospacedDigit().weight(.bold))
-                        .foregroundStyle(TrainingTheme.mint).trainingReveal(delay: 0.15)
+                        .foregroundStyle(TrainingTheme.accent).trainingReveal(delay: 0.15)
                     Text("Level \(receipt.rewards.level) · \(receipt.rewards.levelTitle)").font(.headline)
-                    ProgressView(value: Double(receipt.rewards.levelXP), total: 250).tint(TrainingTheme.mint)
+                    ProgressView(value: Double(receipt.rewards.levelXP), total: 250).tint(TrainingTheme.accent)
                         .accessibilityLabel("\(receipt.rewards.levelXP) of 250 XP toward the next level")
                     ForEach(receipt.newBadges) { badge in BadgeRow(badge: badge).trainingReveal(delay: 0.25) }
                     Text("Rest days never take away your progress. Take a breath and recover well.")

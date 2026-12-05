@@ -13,10 +13,10 @@ enum PlusFeature: String, Identifiable {
 struct PlusBadge: View {
     var body: some View {
         Label("HYBRID PLUS", systemImage: "sparkles")
-            .font(.caption.weight(.bold)).tracking(1)
+            .font(.caption.weight(.heavy)).tracking(1.2)
             .padding(.horizontal, 12).padding(.vertical, 8)
-            .foregroundStyle(TrainingTheme.mint)
-            .background(TrainingTheme.mint.opacity(0.1), in: Capsule())
+            .foregroundStyle(TrainingTheme.onAccent)
+            .background(TrainingTheme.actionGradient, in: Capsule())
     }
 }
 
@@ -29,71 +29,38 @@ struct PlusBenefitRow: View {
             SymbolTile(symbol: symbol)
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(.headline)
-                Text(detail).font(.body).foregroundStyle(TrainingTheme.secondary)
+                Text(detail).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-        }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-struct PlusHeroGraphic: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var appeared = false
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("YOUR SESSION", systemImage: "square.stack.3d.up").font(.caption2.weight(.bold)).tracking(1)
-                block("Warm up", symbol: "figure.walk", width: 0.8)
-                block("Work + rest", symbol: "figure.run", width: 1)
-                block("Cool down", symbol: "leaf", width: 0.65)
-            }
-            .padding(14).frame(maxWidth: .infinity)
-            .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: 18))
-            .rotationEffect(.degrees(reduceMotion ? 0 : -3))
-            VStack(alignment: .leading, spacing: 12) {
-                Label("THE BIG PICTURE", systemImage: "chart.bar.xaxis").font(.caption2.weight(.bold)).tracking(0.5)
-                HStack(alignment: .bottom, spacing: 7) {
-                    ForEach(1...6, id: \.self) { number in
-                        Capsule().fill(TrainingTheme.mint.opacity(number == 6 ? 1 : 0.25 + Double(number) * 0.08))
-                            .frame(height: (appeared ? CGFloat(20 + number * 9) : 5))
-                    }
-                }.frame(height: 74)
-                Text("Your effort, in view.").font(.caption).foregroundStyle(TrainingTheme.secondary)
-            }
-            .padding(14).frame(maxWidth: .infinity)
-            .background(TrainingTheme.mint.opacity(0.06), in: RoundedRectangle(cornerRadius: 18))
-            .rotationEffect(.degrees(reduceMotion ? 0 : 3))
         }
-        .foregroundStyle(TrainingTheme.mint)
-        .background { Ellipse().fill(TrainingTheme.mint.opacity(0.06)).blur(radius: 30) }
-        .accessibilityHidden(true)
-        .onAppear { withAnimation(reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.8).delay(0.1)) { appeared = true } }
-    }
-    private func block(_ title: String, symbol: String, width: Double) -> some View {
-        Label(title, systemImage: symbol).font(.caption.weight(.medium))
-            .padding(.horizontal, 10).padding(.vertical, 6)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(TrainingTheme.mint.opacity(width * 0.12), in: RoundedRectangle(cornerRadius: 8))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
 struct FreePlusComparison: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("A useful free app.\nMore room with Plus.").font(.title3.weight(.semibold))
-            comparison("Daily workouts & starter edits", plusOnly: false)
-            comparison("Timer, saved history & rewards", plusOnly: false)
+        VStack(alignment: .leading, spacing: 14) {
+            Text("A useful free app.\nMore room with Plus.").font(.title3.weight(.bold))
+            comparison("Daily workouts, plan & starter edits", plusOnly: false)
+            comparison("Workout timer, stations library & demos", plusOnly: false)
+            comparison("Saved history, rewards & progress rings", plusOnly: false)
             Divider().overlay(TrainingTheme.border)
             comparison("Create your own workout templates", plusOnly: true)
             comparison("Detailed progress insights", plusOnly: true)
-        }.trainingPanel()
+        }
+        .trainingPanel()
     }
     private func comparison(_ title: String, plusOnly: Bool) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: plusOnly ? "sparkles" : "checkmark.circle").foregroundStyle(TrainingTheme.mint)
+            Image(systemName: plusOnly ? "sparkles" : "checkmark.circle.fill")
+                .foregroundStyle(plusOnly ? TrainingTheme.accent : TrainingTheme.success)
+                .accessibilityHidden(true)
             Text(title).font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
-            Text(plusOnly ? "PLUS" : "FREE").font(.caption.weight(.bold))
-                .foregroundStyle(plusOnly ? TrainingTheme.mint : TrainingTheme.secondary)
-        }.accessibilityElement(children: .combine)
+            Text(plusOnly ? "PLUS" : "FREE").font(.caption.weight(.heavy)).tracking(0.8)
+                .foregroundStyle(plusOnly ? TrainingTheme.accent : TrainingTheme.secondary)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

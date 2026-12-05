@@ -8,6 +8,7 @@ struct HybridTrainingApp: App {
     @State private var coach = CoachStore()
 
     init() {
+        ScreenshotLaunch.prepareIfNeeded()
         let repository = TrainingRepository()
         _repository = State(initialValue: repository)
         _engine = State(initialValue: WorkoutSessionEngine(repository: repository))
@@ -33,23 +34,36 @@ struct TrainingRootView: View {
     let repository: TrainingRepository
     let engine: WorkoutSessionEngine
     @State private var enteredWithoutActiveSession: Bool
+    /// Set when onboarding finishes so the full-screen paywall closes the flow before Today.
+    @State private var showingIntroPaywall = false
 
     init(repository: TrainingRepository, engine: WorkoutSessionEngine) {
         self.repository = repository
         self.engine = engine
         _enteredWithoutActiveSession = State(initialValue: repository.active == nil)
+        if ScreenshotLaunch.showsIntroPaywall {
+            _showingIntroPaywall = State(initialValue: true)
+        }
     }
+    private var needsOnboarding: Bool {
+        repository.isReadable && repository.state.journey == nil && enteredWithoutActiveSession && engine.active == nil
+    }
+    private var stage: Int { needsOnboarding ? 0 : (showingIntroPaywall ? 1 : 2) }
     var body: some View {
         Group {
-            if repository.isReadable && repository.state.journey == nil && enteredWithoutActiveSession && engine.active == nil {
-                OnboardingView(repository: repository)
+            if needsOnboarding {
+                OnboardingView(repository: repository, initialPage: ScreenshotLaunch.onboardingPage) { showingIntroPaywall = true }
+                    .transition(.opacity)
+            } else if showingIntroPaywall {
+                PlusPaywallView(presentation: .onboarding) { showingIntroPaywall = false }
                     .transition(.opacity)
             } else {
-                TodayView(repository: repository, engine: engine)
+                AppShellView(repository: repository, engine: engine,
+                             initialTab: ScreenshotLaunch.initialTab, openPlayer: ScreenshotLaunch.openPlayer)
                     .transition(.opacity)
             }
         }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: repository.state.journey == nil)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: stage)
             .task {
                 engine.tick(notify: false)
                 while !Task.isCancelled {

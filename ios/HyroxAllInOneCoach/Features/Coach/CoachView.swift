@@ -115,7 +115,7 @@ struct CoachView: View {
                     .background(TrainingTheme.inset, in: RoundedRectangle(cornerRadius: 16))
                     .accessibilityLabel("Question for AI Coach")
                 Button(action: send) {
-                    Image(systemName: "arrow.up").font(.title3.bold()).foregroundStyle(.white)
+                    Image(systemName: "arrow.up").font(.title3.bold()).foregroundStyle(TrainingTheme.onAccent)
                         .frame(width: 50, height: 50).background(TrainingTheme.actionGradient, in: Circle())
                 }.disabled(!coach.canSend || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.utf16.count > 1600)
                     .accessibilityLabel("Send question, one credit per successful reply")

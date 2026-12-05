@@ -11,6 +11,7 @@ struct WorkoutSummaryView: View {
     @State private var confirmDelete = false
     @State private var confirmDiscard = false
     @State private var confirmClose = false
+    @State private var shareImage: Image?
 
     init(repository: TrainingRepository, engine: WorkoutSessionEngine, record: SessionRecord, isNew: Bool) {
         self.repository = repository
@@ -29,11 +30,11 @@ struct WorkoutSummaryView: View {
                     noteSection
                     resultSection
                     actions
-                    if let error = repository.storageError { Text(error).font(.body) }
+                    if let error = repository.storageError { Text(error).font(.body).foregroundStyle(TrainingTheme.danger) }
                     Text("Phone timer and manually confirmed targets. No sensor measurements. Duration includes any time spent revisiting steps; splits show the latest attempt.")
                         .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 }
-                .padding(20).frame(maxWidth: 640).frame(maxWidth: .infinity)
+                .padding(TrainingLayout.gutter).frame(maxWidth: TrainingLayout.maxWidth).frame(maxWidth: .infinity)
             }
             .safeAreaInset(edge: .bottom) { saveBar }
             .navigationTitle(isNew ? "Workout summary" : "Saved session")
@@ -61,32 +62,39 @@ struct WorkoutSummaryView: View {
     private var celebration: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                SymbolTile(symbol: "checkmark.seal.fill")
+                StatusPill(text: isNew ? "Ready to save" : "Saved on iPhone",
+                           symbol: isNew ? "sparkles" : "checkmark", tone: isNew ? .gold : .success)
                 Spacer()
-                StatusPill(text: isNew ? "Ready to save" : "Saved on iPhone", symbol: isNew ? nil : "checkmark")
+                if let image = shareImage {
+                    ShareLink(item: image, preview: SharePreview("Hybrid Trainer recap", image: image)) {
+                        Label("Share", systemImage: "square.and.arrow.up").font(.subheadline.weight(.bold))
+                            .padding(.horizontal, 14).frame(minHeight: 44)
+                            .foregroundStyle(TrainingTheme.accent)
+                            .background(TrainingTheme.accentSoft, in: Capsule())
+                    }
+                    .accessibilityHint("Shares an image of this recap.")
+                }
             }
-            Text(draft.completedCount > 0 ? "You showed up." : "Listen to your body.")
-                .font(.trainingDisplay()).textCase(.uppercase)
-            Text(draft.workout.title).font(.title3.weight(.semibold))
-            Text(draft.startedAt, format: .dateTime.month(.wide).day().hour().minute())
-                .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
-            if draft.endedEarly {
-                Text("Finished early. The work you did still matters.")
-                    .font(.body).foregroundStyle(TrainingTheme.secondary)
-            } else {
-                Text("One session closer to a stronger you. Rest and recover well.")
-                    .font(.body).foregroundStyle(TrainingTheme.secondary)
-            }
+            SessionRecapCard(record: draft, units: repository.preferences.units,
+                             xp: (repository.state.journey ?? TrainingJourney()).rewardsEnabled ? TrainingRewards.points(for: draft) : nil)
+            Text(draft.endedEarly ? "Finished early. The work you did still matters."
+                                  : "One session closer to race day. Rest and recover well.")
+                .font(.body).foregroundStyle(TrainingTheme.secondary)
         }
+        .task(id: draft) { await renderShareImage() }
+    }
+    @MainActor private func renderShareImage() {
+        let renderer = ImageRenderer(content:
+            SessionRecapCard(record: draft, units: repository.preferences.units,
+                             xp: (repository.state.journey ?? TrainingJourney()).rewardsEnabled ? TrainingRewards.points(for: draft) : nil, forSharing: true)
+                .frame(width: 390)
+                .environment(\.colorScheme, .dark)
+        )
+        renderer.scale = 3
+        shareImage = renderer.uiImage.map { Image(uiImage: $0) }
     }
     private var stats: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Duration").font(.body).foregroundStyle(TrainingTheme.secondary)
-                Spacer()
-                Text(TrainingFormat.clock(draft.durationSeconds)).font(.title.weight(.semibold).monospacedDigit())
-            }
-            Divider().overlay(TrainingTheme.border)
             statRow("Completed", value: "\(draft.completedCount) / \(draft.workout.expandedSteps.count) steps")
             statRow("Skipped", value: "\(draft.skippedCount) steps")
             let unreached = max(0, draft.workout.expandedSteps.count - draft.results.count)
@@ -111,9 +119,10 @@ struct WorkoutSummaryView: View {
                     } label: {
                         Text(effort.title).font(.body.weight(.medium))
                             .frame(maxWidth: .infinity, minHeight: 50).padding(.horizontal, 8)
-                            .foregroundStyle(draft.effort == effort ? TrainingTheme.mint : TrainingTheme.primary)
-                            .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: 13))
-                            .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(draft.effort == effort ? TrainingTheme.mint : TrainingTheme.border))
+                            .foregroundStyle(draft.effort == effort ? TrainingTheme.onAccent : TrainingTheme.primary)
+                            .background(draft.effort == effort ? AnyShapeStyle(TrainingTheme.actionGradient) : AnyShapeStyle(TrainingTheme.surface),
+                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(draft.effort == effort ? Color.clear : TrainingTheme.border))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(draft.effort == effort ? .isSelected : [])
@@ -149,11 +158,11 @@ struct WorkoutSummaryView: View {
             if isNew {
                 if !draft.results.isEmpty {
                     Button { engine.undo() } label: { Label("Return to the last step", systemImage: "arrow.uturn.backward") }
-                        .font(.body).frame(minHeight: 44)
+                        .buttonStyle(TrainingButtonStyle(.quiet))
                 }
-                Button("Discard workout", role: .destructive) { confirmDiscard = true }.font(.body).frame(minHeight: 44)
+                Button("Discard workout", role: .destructive) { confirmDiscard = true }.buttonStyle(TrainingButtonStyle(.destructive))
             } else {
-                Button("Delete saved session", role: .destructive) { confirmDelete = true }.font(.body).frame(minHeight: 44)
+                Button("Delete saved session", role: .destructive) { confirmDelete = true }.buttonStyle(TrainingButtonStyle(.destructive))
             }
         }
         .frame(maxWidth: .infinity)
@@ -161,9 +170,10 @@ struct WorkoutSummaryView: View {
     @ViewBuilder private var saveBar: some View {
         if isNew || draft != original {
             Button(isNew ? "Save workout" : "Save changes", action: save)
-                .buttonStyle(TrainingButtonStyle())
-                .padding(.horizontal, 20).padding(.vertical, 12)
-                .background(TrainingTheme.background)
+                .buttonStyle(TrainingButtonStyle(.primary, height: 60))
+                .padding(.horizontal, TrainingLayout.gutter).padding(.vertical, 12)
+                .background(TrainingTheme.background.opacity(0.97))
+                .overlay(alignment: .top) { Rectangle().fill(TrainingTheme.border).frame(height: 1) }
         }
     }
     @ViewBuilder private func editorView(_ destination: SummaryEditor) -> some View {
@@ -204,7 +214,7 @@ struct SplitResultRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             Image(systemName: statusSymbol).font(.body)
-                .foregroundStyle(result?.status == .completed ? TrainingTheme.mint : TrainingTheme.secondary)
+                .foregroundStyle(result?.status == .completed ? TrainingTheme.success : TrainingTheme.secondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
                 Text(step.step.title).font(.body.weight(.medium)).foregroundStyle(TrainingTheme.primary)
@@ -237,5 +247,62 @@ struct SplitResultRow: View {
         }
         if let load = result.actualLoadKg { parts.append("\(TrainingFormat.number(units.loadValue(load))) \(units.loadUnit)") }
         return parts.isEmpty ? "Target: \(step.step.targetText(units: units))" : parts.joined(separator: " · ")
+    }
+}
+
+/// The share-worthy recap: big time, steps, XP and the mark. Rendered on screen and to an image for sharing.
+struct SessionRecapCard: View {
+    let record: SessionRecord
+    let units: UnitSystem
+    let xp: Int?
+    var forSharing = false
+    private var total: Int { record.workout.expandedSteps.count }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 10) {
+                BrandMark(size: 34, tile: true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("HYBRID TRAINER").font(.caption.weight(.heavy)).tracking(1.4).foregroundStyle(TrainingTheme.accent)
+                    Text(record.startedAt, format: .dateTime.weekday(.wide).month(.abbreviated).day())
+                        .font(.caption).foregroundStyle(TrainingTheme.secondary)
+                }
+                Spacer()
+                if record.completedCount == total, total > 0 {
+                    StatusPill(text: "Complete", symbol: "checkmark", tone: .success)
+                }
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(record.completedCount > 0 ? "Session done." : "Showed up.")
+                    .font(.trainingDisplay(.title2)).textCase(.uppercase).foregroundStyle(TrainingTheme.secondary)
+                Text(record.workout.title)
+                    .font(.trainingDisplay(.largeTitle)).textCase(.uppercase).tracking(-0.6)
+                    .lineLimit(2).minimumScaleFactor(0.7)
+            }
+            HStack(alignment: .bottom, spacing: 0) {
+                recapStat(TrainingFormat.clock(record.durationSeconds), label: "Time", color: TrainingTheme.primary)
+                recapStat("\(record.completedCount)/\(total)", label: "Steps", color: TrainingTheme.success)
+                if let xp { recapStat("+\(xp)", label: "XP", color: TrainingTheme.accent) }
+            }
+            if let effort = record.effort {
+                Label(effort.title, systemImage: "heart.text.square.fill")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(TrainingTheme.secondary)
+            }
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background { TrainingGlow(intensity: 1) }
+        .clipShape(RoundedRectangle(cornerRadius: TrainingLayout.heroRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: TrainingLayout.heroRadius, style: .continuous).strokeBorder(TrainingTheme.border))
+        .padding(forSharing ? 16 : 0)
+        .background(forSharing ? TrainingTheme.background : Color.clear)
+        .accessibilityElement(children: .combine)
+    }
+    private func recapStat(_ value: String, label: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.trainingNumber(40, relativeTo: .title)).foregroundStyle(color)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(label.uppercased()).font(.caption2.weight(.heavy)).tracking(1.2).foregroundStyle(TrainingTheme.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

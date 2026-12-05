@@ -45,9 +45,9 @@ struct WorkoutChooserView: View {
                 Spacer()
                 Text("PLUS").font(.caption.bold())
             }.padding(18).frame(minHeight: 64)
-                .background(TrainingTheme.mint.opacity(0.08), in: RoundedRectangle(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(TrainingTheme.mint.opacity(0.4)))
-        }.buttonStyle(.plain).foregroundStyle(TrainingTheme.mint)
+                .background(TrainingTheme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(TrainingTheme.accent.opacity(0.4)))
+        }.buttonStyle(.plain).foregroundStyle(TrainingTheme.accent)
     }
     private func customActions(_ workout: WorkoutDefinition) -> some View {
         HStack(spacing: 20) {
@@ -72,9 +72,9 @@ struct WorkoutChooserView: View {
                 Text(workout.title).font(.title3.weight(.semibold))
                 Text(workout.purpose).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 Text("~\(workout.estimatedMinutes) min · \(workout.level.title)")
-                    .font(.subheadline.weight(.medium)).foregroundStyle(TrainingTheme.mint)
+                    .font(.subheadline.weight(.medium)).foregroundStyle(TrainingTheme.accent)
             }.frame(maxWidth: .infinity, alignment: .leading)
-            if repository.selectedWorkout?.id == workout.id { Image(systemName: "checkmark.circle.fill").foregroundStyle(TrainingTheme.mint) }
+            if repository.selectedWorkout?.id == workout.id { Image(systemName: "checkmark.circle.fill").foregroundStyle(TrainingTheme.accent) }
         }
         .trainingPanel().foregroundStyle(TrainingTheme.primary)
         .accessibilityElement(children: .combine)

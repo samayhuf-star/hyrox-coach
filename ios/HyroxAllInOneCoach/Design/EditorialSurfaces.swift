@@ -1,80 +1,48 @@
 import SwiftUI
 
-/// Soft diagonal ribbons unify the welcome, daily workout and membership heroes.
-struct TrainingAurora: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var settled = false
+/// Hero background: near-black card with a soft gold-to-amber glow, like light behind the icon's "8".
+struct TrainingGlow: View {
+    var intensity: Double = 1
+    @Environment(\.colorScheme) private var colorScheme
     var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
-            let height = geometry.size.height
             ZStack {
-                TrainingTheme.heroBase
-                RadialGradient(colors: [TrainingTheme.glowBlue, .clear],
-                               center: .topTrailing, startRadius: 0, endRadius: width * 0.95)
-                ribbons(width: width, height: height)
-                    .offset(x: settled || reduceMotion ? 0 : 22, y: settled || reduceMotion ? 0 : -14)
-                LinearGradient(colors: [TrainingTheme.heroBase.opacity(0.8), .clear],
-                               startPoint: .leading, endPoint: .trailing)
-                LinearGradient(stops: [.init(color: .clear, location: 0),
-                                       .init(color: TrainingTheme.heroBase.opacity(0.92), location: 0.65),
-                                       .init(color: TrainingTheme.heroBase, location: 1)],
-                               startPoint: .top, endPoint: .bottom)
-            }.clipped()
+                TrainingTheme.surface
+                RadialGradient(colors: [TrainingTheme.goldFill.opacity(glow * 0.30), .clear],
+                               center: .topTrailing, startRadius: 0, endRadius: width * 0.9)
+                RadialGradient(colors: [TrainingTheme.amberFill.opacity(glow * 0.16), .clear],
+                               center: UnitPoint(x: 0.1, y: 1.1), startRadius: 0, endRadius: width * 0.8)
+                streaks(width: width)
+            }
+            .clipped()
         }
         .allowsHitTesting(false).accessibilityHidden(true)
-        .onAppear {
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 1.1)) { settled = true }
-        }
     }
-    private func ribbons(width: CGFloat, height: CGFloat) -> some View {
-        ZStack {
-            ribbon(colors: [TrainingTheme.glowBlue, TrainingTheme.lavender.opacity(0.65)], width: width)
-                .position(x: width * 0.7, y: height * 0.18)
-            ribbon(colors: [TrainingTheme.lavender.opacity(0.7), TrainingTheme.glowViolet], width: width)
-                .position(x: width * 0.95, y: height * 0.35)
-            ribbon(colors: [TrainingTheme.glowViolet, TrainingTheme.glowBlue.opacity(0.75)], width: width)
-                .position(x: width * 0.95, y: height * 0.02)
+    private var glow: Double { (colorScheme == .dark ? 1 : 0.7) * intensity }
+    /// Three faint motion streaks echoing the mark.
+    private func streaks(width: CGFloat) -> some View {
+        VStack(alignment: .trailing, spacing: 12) {
+            Capsule().fill(TrainingTheme.limeFill.opacity(glow * 0.22)).frame(width: width * 0.28, height: 8)
+            Capsule().fill(TrainingTheme.goldFill.opacity(glow * 0.16)).frame(width: width * 0.36, height: 8)
+            Capsule().fill(TrainingTheme.amberFill.opacity(glow * 0.12)).frame(width: width * 0.22, height: 8)
         }
-    }
-    private func ribbon(colors: [Color], width: CGFloat) -> some View {
-        Capsule().fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
-            .frame(width: width * 1.5, height: 75).rotationEffect(.degrees(-24))
-            .blur(radius: 4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+        .padding(.top, 26).padding(.trailing, -width * 0.04)
     }
 }
 
+/// Full-screen background: flat near-black with a faint gold glow at the top.
 struct TrainingBackdrop: View {
+    @Environment(\.colorScheme) private var colorScheme
     var body: some View {
         TrainingTheme.background
-            .overlay(alignment: .topLeading) {
-                RadialGradient(colors: [TrainingTheme.glowViolet.opacity(0.35), .clear],
-                               center: .topLeading, startRadius: 0, endRadius: 440)
-            }
-            .overlay(alignment: .topTrailing) {
-                RadialGradient(colors: [TrainingTheme.glowBlue.opacity(0.25), .clear],
-                               center: .topTrailing, startRadius: 0, endRadius: 360)
+            .overlay(alignment: .top) {
+                RadialGradient(colors: [TrainingTheme.goldFill.opacity(colorScheme == .dark ? 0.10 : 0.12), .clear],
+                               center: .top, startRadius: 0, endRadius: 420)
+                    .frame(height: 420)
             }
             .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
-    }
-}
-
-struct HybridBrand: View {
-    var body: some View {
-        HStack(spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12).fill(TrainingTheme.actionGradient)
-                HStack(spacing: 3) {
-                    Capsule().fill(TrainingTheme.onAccent.opacity(0.7)).frame(width: 5, height: 15)
-                    Capsule().fill(TrainingTheme.onAccent).frame(width: 5, height: 23)
-                    Capsule().fill(TrainingTheme.onAccent.opacity(0.7)).frame(width: 5, height: 15)
-                }.rotationEffect(.degrees(22))
-            }.frame(width: 38, height: 38).accessibilityHidden(true)
-            Text("HYBRID").font(.headline.weight(.bold)).tracking(1.5)
-            Text("TRAINER").font(.caption2.weight(.medium)).tracking(1)
-                .foregroundStyle(TrainingTheme.secondary)
-        }
-        .accessibilityElement(children: .ignore).accessibilityLabel("Hybrid Trainer")
     }
 }
 
@@ -82,17 +50,36 @@ struct TrainingMetricWell: View {
     let value: String
     let label: String
     let symbol: String
+    var tone: TrainingTone = .gold
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Image(systemName: symbol).font(.subheadline).foregroundStyle(TrainingTheme.mint)
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(tone.color)
                 .accessibilityHidden(true)
             Text(value).font(.headline.monospacedDigit()).fixedSize(horizontal: false, vertical: true)
             Text(label).font(.caption).foregroundStyle(TrainingTheme.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(13)
-        .background(TrainingTheme.inset, in: RoundedRectangle(cornerRadius: 15))
-        .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(TrainingTheme.border.opacity(0.7)))
+        .padding(14)
+        .background(TrainingTheme.inset, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(TrainingTheme.border.opacity(0.7)))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Big number stat used on Today, Progress and the summary.
+struct BigStat: View {
+    let value: String
+    let label: String
+    var tone: TrainingTone = .neutral
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.trainingNumber(34, relativeTo: .title))
+                .foregroundStyle(tone == .neutral ? TrainingTheme.primary : tone.color)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(label.uppercased()).font(.caption2.weight(.bold)).tracking(1)
+                .foregroundStyle(TrainingTheme.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -102,36 +89,45 @@ struct TrainingCardButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.8), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8), value: configuration.isPressed)
     }
 }
 
-struct TrainingQuickActions: View {
-    let library: () -> Void
-    let history: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
+/// Shortcut card for the Today grid: icon, title and a short line.
+struct ShortcutCard: View {
+    let title: String
+    let detail: String
+    let symbol: String
+    var tone: TrainingTone = .gold
+    var badge: String?
+    let action: () -> Void
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
-            action("Workout library", detail: "Find your rhythm", symbol: "square.grid.2x2", open: library)
-            action("Your history", detail: "Every effort counts", symbol: "clock.arrow.circlepath", open: history)
-        }
-    }
-    private func action(_ title: String, detail: String, symbol: String, open: @escaping () -> Void) -> some View {
-        Button(action: open) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Image(systemName: symbol).font(.title3).foregroundStyle(TrainingTheme.mint)
-                    Spacer()
-                    Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(TrainingTheme.secondary)
-                }.accessibilityHidden(true)
-                Text(title).font(.subheadline.weight(.semibold))
-                Text(detail).font(.caption).foregroundStyle(TrainingTheme.secondary)
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    SymbolTile(symbol: symbol, tone: tone, size: 42)
+                    Spacer(minLength: 4)
+                    if let badge {
+                        Text(badge).font(.caption2.weight(.heavy)).tracking(1)
+                            .foregroundStyle(TrainingTheme.accent)
+                    } else {
+                        Image(systemName: "arrow.up.right").font(.caption.weight(.bold))
+                            .foregroundStyle(TrainingTheme.secondary).accessibilityHidden(true)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.subheadline.weight(.bold)).foregroundStyle(TrainingTheme.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(detail).font(.caption).foregroundStyle(TrainingTheme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading).trainingPanel(padding: 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .trainingPanel(padding: 16)
         }
-        .buttonStyle(TrainingCardButtonStyle()).accessibilityElement(children: .combine)
+        .buttonStyle(TrainingCardButtonStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
