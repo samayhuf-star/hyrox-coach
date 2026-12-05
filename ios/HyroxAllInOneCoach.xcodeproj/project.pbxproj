@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		55177CDB1F6B5F89682A5BCA /* StationGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D11239040FD5EF8AAE2530 /* StationGuide.swift */; };
+		5DCC696A05AB6E060C408A45 /* BrandMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16EDA265EB764812C14F8926 /* BrandMark.swift */; };
 		0112592A74BEAC7C98109C3D /* WorkoutPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8AB0E4CA1EFD8E1E53428D /* WorkoutPlayerView.swift */; };
 		035E494F3D24DD1B63835BAF /* TrainingPreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE6ABEF8D23051E5BBAC98F4 /* TrainingPreferencesView.swift */; };
 		0B3822BB5395A69398F9DBB1 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 2897E3A023C6405DE8382635 /* RevenueCat */; };
@@ -76,6 +78,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		13D11239040FD5EF8AAE2530 /* StationGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationGuide.swift; sourceTree = "<group>"; };
+		16EDA265EB764812C14F8926 /* BrandMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandMark.swift; sourceTree = "<group>"; };
 		030E30B20A47F7F23E0F369B /* DemoSandbag.mp4 */ = {isa = PBXFileReference; includeInIndex = 1; path = DemoSandbag.mp4; sourceTree = "<group>"; };
 		04BBB32CAE2D341005AF2D3B /* WelcomeHeroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeHeroView.swift; sourceTree = "<group>"; };
 		0758E337664ED64F5BCC6129 /* ResultEditors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultEditors.swift; sourceTree = "<group>"; };
@@ -183,6 +187,7 @@
 		136AA7AE5FD773D395FCE734 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				13D11239040FD5EF8AAE2530 /* StationGuide.swift */,
 				B261D2E0EFD06604F8E98734 /* ExerciseCatalog.swift */,
 				D5AA7C3F5FA7C75E987103AE /* TrainingInsights.swift */,
 				B0E9DF1A83855778A236CD4C /* TrainingModels.swift */,
@@ -259,6 +264,7 @@
 		5CAF6B066B79F45C50D05E02 /* Design */ = {
 			isa = PBXGroup;
 			children = (
+				16EDA265EB764812C14F8926 /* BrandMark.swift */,
 				9EADCF46673439EDE81AC24B /* EditorialSurfaces.swift */,
 				6003325238091A6E5F144166 /* TrainingMotion.swift */,
 				15F7DB2C60D54997DB635992 /* TrainingTheme.swift */,
@@ -450,6 +456,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				55177CDB1F6B5F89682A5BCA /* StationGuide.swift in Sources */,
+				5DCC696A05AB6E060C408A45 /* BrandMark.swift in Sources */,
 				D71C885F16D8F733B0FC2A68 /* AdjustWorkoutView.swift in Sources */,
 				A0D1A2989EEAF53BD1E65F98 /* CoachAPI.swift in Sources */,
 				B29B092307E61E7AE511FF72 /* CoachAccount.swift in Sources */,

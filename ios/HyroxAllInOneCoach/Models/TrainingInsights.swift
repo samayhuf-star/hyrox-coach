@@ -55,3 +55,29 @@ struct TrainingInsights {
         }
     }
 }
+
+enum TrainingStreak {
+    /// Calendar weeks in a row with at least one saved session that has a completed step, counting back
+    /// from this week. A week still in progress never breaks the streak; there are no daily streaks.
+    static func activeWeeks(sessions: [SessionRecord], now: Date = .now, calendar: Calendar = .current) -> Int {
+        let weeks = Set(sessions.filter { $0.qualifiesForProgress && $0.startedAt <= now }
+            .compactMap { calendar.dateInterval(of: .weekOfYear, for: $0.startedAt)?.start })
+        guard var cursor = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return 0 }
+        if !weeks.contains(cursor), let previous = calendar.date(byAdding: .weekOfYear, value: -1, to: cursor) {
+            cursor = previous
+        }
+        var count = 0
+        while weeks.contains(cursor) {
+            count += 1
+            guard let previous = calendar.date(byAdding: .weekOfYear, value: -1, to: cursor) else { break }
+            cursor = previous
+        }
+        return count
+    }
+    /// Logged minutes this calendar week, from qualifying sessions.
+    static func minutesThisWeek(sessions: [SessionRecord], now: Date = .now, calendar: Calendar = .current) -> Double {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
+        return sessions.filter { $0.qualifiesForProgress && week.contains($0.startedAt) && $0.startedAt <= now }
+            .reduce(0) { $0 + TrainingInsights.minutes($1) }
+    }
+}
