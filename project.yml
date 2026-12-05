@@ -80,6 +80,19 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
 
+  HyroxAllInOneCoachUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+      - path: DesignScreenshotTests
+    dependencies:
+      - target: HyroxAllInOneCoach
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.superapp.hyroxallinonecoachyzr40.uitests
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_TARGET_NAME: HyroxAllInOneCoach
+
 schemes:
   HyroxAllInOneCoach:
     build:
@@ -89,3 +102,20 @@ schemes:
       config: Debug
     archive:
       config: Release
+    test:
+      targets:
+        - HyroxAllInOneCoachUITests
+  DesignScreenshots:
+    build:
+      targets:
+        HyroxAllInOneCoach: all
+        HyroxAllInOneCoachUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - name: HyroxAllInOneCoachUITests
+          parallelizable: false
+          randomExecutionOrder: false

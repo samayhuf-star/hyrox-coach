@@ -10,7 +10,7 @@ struct TodayView: View {
     @State private var showingWorkout = false
     @State private var sessionsBeforePlayer: [SessionRecord] = []
     @State private var confirmStartFresh = false
-    @State private var tab: TrainingTab = .today
+    @State private var tab: TrainingTab = ScreenshotLaunchConfig.openPlanTab ? .plan : .today
 
     var body: some View {
         NavigationStack {
@@ -48,6 +48,11 @@ struct TodayView: View {
             guard !pickedOnEntry else { return }
             pickedOnEntry = true
             _ = repository.shuffleWorkout()
+            if ScreenshotLaunchConfig.openCoach { sheet = .coach }
+            if ScreenshotLaunchConfig.openWorkoutPlayer, let workout = repository.selectedWorkout {
+                if engine.active == nil { _ = engine.start(workout) }
+                showingWorkout = true
+            }
         }
         .onChange(of: scenePhase) { previous, current in
             guard previous == .background, current == .active,

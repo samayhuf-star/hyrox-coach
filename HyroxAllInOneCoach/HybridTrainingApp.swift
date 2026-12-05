@@ -9,7 +9,10 @@ struct HybridTrainingApp: App {
     @State private var coach = CoachStore()
 
     init() {
-        let repository = TrainingRepository()
+        let storage: any TrainingStorage = ScreenshotLaunchConfig.ephemeralStorage
+            ? EphemeralTrainingStorage()
+            : LocalTrainingStorage()
+        let repository = TrainingRepository(storage: storage)
         _repository = State(initialValue: repository)
         _engine = State(initialValue: WorkoutSessionEngine(repository: repository))
     }
@@ -39,7 +42,9 @@ struct TrainingRootView: View {
         self.repository = repository
         self.engine = engine
         _enteredWithoutActiveSession = State(initialValue: repository.active == nil)
-        _gatePaywall = State(initialValue: PostOnboardingPaywallGate.isPending())
+        let pendingPaywall = ScreenshotLaunchConfig.forcePaywall
+            || (!ScreenshotLaunchConfig.skipPaywall && PostOnboardingPaywallGate.isPending())
+        _gatePaywall = State(initialValue: pendingPaywall)
     }
     private var needsOnboarding: Bool {
         repository.isReadable && repository.state.journey == nil && enteredWithoutActiveSession && engine.active == nil
@@ -76,6 +81,24 @@ struct TrainingRootView: View {
                     Task { await plus.refresh() }
                 }
             }
+            .task { applyScreenshotHarness() }
+    }
+
+    private func applyScreenshotHarness() {
+        guard ScreenshotLaunchConfig.isActive else { return }
+        if ScreenshotLaunchConfig.skipOnboarding, repository.state.journey == nil {
+            _ = repository.completeOnboarding(
+                preferences: repository.preferences,
+                journey: TrainingJourney(),
+                rebuildStarters: false)
+        }
+        if ScreenshotLaunchConfig.skipPaywall {
+            PostOnboardingPaywallGate.clear()
+            gatePaywall = false
+        }
+        if ScreenshotLaunchConfig.forcePaywall {
+            gatePaywall = true
+        }
     }
     private func finishOnboarding() {
         if plus.isPlus { dismissPaywall() }

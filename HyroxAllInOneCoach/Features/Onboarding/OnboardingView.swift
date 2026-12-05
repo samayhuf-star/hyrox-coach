@@ -183,6 +183,7 @@ struct OnboardingView: View {
                       systemImage: page == 4 ? "checkmark" : "arrow.right")
             }
             .buttonStyle(TrainingButtonStyle())
+            .accessibilityIdentifier("onboarding.primaryAction")
             Text(page == 4 ? "You can change these choices anytime." : "About a minute to make this your own.")
                 .font(.caption).foregroundStyle(TrainingTheme.secondary)
         }
