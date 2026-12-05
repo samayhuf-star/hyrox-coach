@@ -33,6 +33,12 @@ final class PlusPurchaseStore {
     }
     var monthly: Package? { package(for: .monthly) }
     var annual: Package? { package(for: .yearly) }
+    private(set) var trialEligible: Set<String> = []
+    static let planOrder: [PackageType] = [.annual, .monthly, .weekly, .lifetime]
+    var orderedPackages: [Package] {
+        Self.planOrder.compactMap { type in packages.first { $0.packageType == type } }
+    }
+    var hasTrialOffer: Bool { !trialEligible.isEmpty }
 
     func package(for kind: PlusPlanKind) -> Package? {
         if let identified = packages.first(where: {
@@ -56,6 +62,20 @@ final class PlusPurchaseStore {
         case .day: return discount.subscriptionPeriod.value
         case .week: return discount.subscriptionPeriod.value * 7
         case .month, .year: return nil
+        @unknown default: return nil
+        }
+    }
+
+    func trialLength(for package: Package) -> String? {
+        guard trialEligible.contains(package.identifier),
+              let offer = package.storeProduct.introductoryDiscount,
+              offer.paymentMode == .freeTrial else { return nil }
+        let count = offer.subscriptionPeriod.value
+        switch offer.subscriptionPeriod.unit {
+        case .day: return count == 1 ? "1 day" : "\(count) days"
+        case .week: return "\(count * 7) days"
+        case .month: return count == 1 ? "1 month" : "\(count) months"
+        case .year: return count == 1 ? "1 year" : "\(count) years"
         @unknown default: return nil
         }
     }
@@ -85,6 +105,12 @@ final class PlusPurchaseStore {
             let named = offerings.offering(identifier: Self.offering)?.availablePackages ?? []
             let source = named.isEmpty ? (offerings.current?.availablePackages ?? []) : named
             packages = source.filter { isPlusPackage($0) }
+            var eligible: Set<String> = []
+            for package in packages where package.storeProduct.introductoryDiscount?.paymentMode == .freeTrial {
+                let status = await Purchases.shared.checkTrialOrIntroDiscountEligibility(product: package.storeProduct)
+                if status == .eligible { eligible.insert(package.identifier) }
+            }
+            trialEligible = eligible
             if packages.isEmpty {
                 message = "Live prices aren’t available yet. Standard prices are shown. Nothing is charged until the App Store confirms a purchase."
             }

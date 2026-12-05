@@ -41,13 +41,17 @@ struct PlusPaywallView: View {
             .task { await store.loadPlans() }
         }
     }
+    /// "Train free for 7 days." when a plan offers this customer a trial.
+    private var trialHeadline: String? {
+        store.orderedPackages.compactMap { store.trialLength(for: $0) }.first.map { "Train free for \($0)." }
+    }
     private var hero: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 30) {
                 HStack { PlusBadge(); Spacer() }
                 Spacer(minLength: 45)
-                Text(store.isPlus ? "Your Plus.\nYour possibilities." : "Your training.\nYour way.")
-                    .font(.largeTitle.weight(.bold)).tracking(-0.8)
+                Text(store.isPlus ? "Your Plus.\nYour possibilities." : (trialHeadline ?? "Your training.\nYour way."))
+                    .font(.trainingDisplay()).textCase(.uppercase).tracking(-0.8)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(focus?.pitch ?? "Weekly, Monthly, or Yearly with a 7-day free trial. Or Lifetime, once.")
                     .font(.body).foregroundStyle(TrainingTheme.primary.opacity(0.85))
@@ -127,7 +131,7 @@ struct PlusPaywallView: View {
     private var membership: some View {
         VStack(alignment: .leading, spacing: 14) {
             Label("Hybrid Plus is active", systemImage: "checkmark.seal.fill").font(.title3.weight(.semibold))
-            Text("Your builder and progress insights are unlocked. Thank you for supporting Hybrid Training.").font(.body)
+            Text("Your builder and progress insights are unlocked. Thank you for supporting Surefit Hyrox.").font(.body)
             if let date = store.expiration {
                 Text("\(store.willRenew ? "Renews" : "Access until") \(date.formatted(date: .abbreviated, time: .omitted))").font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 Button("Manage subscription") { showingManagement = true }.frame(minHeight: 44)

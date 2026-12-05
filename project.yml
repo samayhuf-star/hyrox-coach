@@ -8,7 +8,7 @@ settings:
     PRODUCT_NAME: HyroxAllInOneCoach
     SWIFT_VERSION: 6.0
     MARKETING_VERSION: 1.0
-    CURRENT_PROJECT_VERSION: 1
+    CURRENT_PROJECT_VERSION: 23
     SUPPORTED_PLATFORMS: iphoneos iphonesimulator
     TARGETED_DEVICE_FAMILY: '1'
     SUPPORTS_MACCATALYST: NO
@@ -47,7 +47,7 @@ targets:
       path: HyroxAllInOneCoach/Info.plist
       properties:
         CFBundleDevelopmentRegion: $(DEVELOPMENT_LANGUAGE)
-        CFBundleDisplayName: Hybrid Trainer
+        CFBundleDisplayName: Surefit Hyrox
         CFBundleExecutable: $(EXECUTABLE_NAME)
         CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
         CFBundleInfoDictionaryVersion: 6.0
@@ -61,6 +61,11 @@ targets:
             CFBundleURLSchemes: [hybridcoach]
         ITSAppUsesNonExemptEncryption: false
         OneSignalAppID: 6ca84499-126b-422c-9694-197cf8bdde2d
+        UIAppFonts: [BarlowCondensed-Bold.ttf, BarlowCondensed-SemiBold.ttf]
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
+        NSUserNotificationUsageDescription: Surefit Hyrox sends optional training reminders and streak nudges you choose in settings.
+        NSCameraUsageDescription: Surefit Hyrox can use the camera to guide exercise form when you open an exercise demo with pose coaching.
+        NSMicrophoneUsageDescription: Surefit Hyrox does not record audio unless you enable a future voice feature; microphone access is not required for core training.
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchStoryboardName: LaunchScreen

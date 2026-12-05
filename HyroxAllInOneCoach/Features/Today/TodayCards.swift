@@ -21,7 +21,6 @@ struct TodayWorkoutCard: View {
         .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: 26))
         .clipShape(RoundedRectangle(cornerRadius: 26))
         .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(TrainingTheme.border))
-        .shadow(color: TrainingTheme.shadow.opacity(0.08), radius: 22, y: 8)
     }
     private var workoutActions: some View {
         VStack(spacing: 4) {
@@ -54,12 +53,12 @@ struct TodayWorkoutCard: View {
             }
             VStack(alignment: .leading, spacing: 9) {
                 Eyebrow(text: displayed.family.category, color: TrainingTheme.mint)
-                Text(displayed.title).font(.largeTitle.weight(.bold)).tracking(-0.8)
+                Text(displayed.title).font(.trainingDisplay()).textCase(.uppercase).tracking(-0.8)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 165, alignment: .bottomLeading)
-        .padding(20).background { TrainingAurora() }
+        .padding(20).background(TrainingTheme.inset)
     }
     private var metrics: some View {
         let layout = typeSize.isAccessibilitySize

@@ -2,23 +2,26 @@ import SwiftUI
 import UIKit
 
 enum TrainingTheme {
-    static let background = adaptive(0xF6F8FC, dark: 0x10182C)
-    static let surface = adaptive(0xFFFFFF, dark: 0x19243B)
-    static let border = adaptive(0xDFE5F0, dark: 0x34425E)
-    static let primary = adaptive(0x0A2540, dark: 0xF3F5FF)
-    static let secondary = adaptive(0x52647A, dark: 0xAFBED4)
-    static let accent = adaptive(0x554BE3, dark: 0xA69FFF)
-    static let mint = accent
-    static let blue = adaptive(0x196FAD, dark: 0x75CFFF)
-    static let lavender = adaptive(0x8B80F9, dark: 0xBDB4FF)
-    static let inset = adaptive(0xF1F4FA, dark: 0x111D33)
-    static let accentSoft = adaptive(0xEEEDFF, dark: 0x2A2851)
-    static let heroBase = adaptive(0xF0F2FF, dark: 0x202D4C)
-    static let glowViolet = adaptive(0xDAD5FF, dark: 0x473A7B)
-    static let glowBlue = adaptive(0xB9E8FF, dark: 0x1B5479)
-    static let shadow = adaptive(0x243F70, dark: 0x000815)
-    static let actionGradient = LinearGradient(colors: [Color(hex: 0x635BFF), Color(hex: 0x5145CD)],
-                                              startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let background = adaptive(0xF6F7FC, dark: 0x0B0B0E)
+    static let surface = adaptive(0xFFFFFF, dark: 0x17171C)
+    static let surfaceElevated = adaptive(0xFFFFFF, dark: 0x1F1F26)
+    static let border = adaptive(0xE4E6EE, dark: 0x2B2B33)
+    static let primary = adaptive(0x101018, dark: 0xF4F4F6)
+    static let secondary = adaptive(0x5A5A68, dark: 0xA7A7B3)
+    static let accent = adaptive(0x735EFF, dark: 0x8B7BFF)
+    static let mint = adaptive(0x2DB8A0, dark: 0x5EEAD4)
+    static let onAccent = adaptive(0xFFFFFF, dark: 0x0B0C10)
+    static let blue = adaptive(0x1C7BB8, dark: 0x75CFFF)
+    static let lavender = adaptive(0x8B7BFF, dark: 0xB8AEFF)
+    static let inset = adaptive(0xEEF1F6, dark: 0x12151C)
+    static let accentSoft = adaptive(0xEEEAFF, dark: 0x252238)
+    static let heroBase = adaptive(0xECE9FF, dark: 0x181B24)
+    static let glowViolet = adaptive(0xD8D0FF, dark: 0x32285C)
+    static let glowBlue = adaptive(0xC6E8FF, dark: 0x1A3D52)
+    static let shadow = adaptive(0x1A2840, dark: 0x000000)
+    static let actionGradient = LinearGradient(
+        colors: [Color(hex: 0x7A6CFF), Color(hex: 0x5B4BD6)],
+        startPoint: .topLeading, endPoint: .bottomTrailing)
 
     private static func adaptive(_ light: UInt32, dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -27,6 +30,41 @@ enum TrainingTheme {
                            green: CGFloat((hex >> 8) & 255) / 255,
                            blue: CGFloat(hex & 255) / 255, alpha: 1)
         })
+    }
+}
+
+enum TrainingTypography {
+  private static var hasBarlow: Bool {
+        UIFont(name: "BarlowCondensed-Bold", size: 17) != nil
+    }
+
+    static func display(size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+        if hasBarlow {
+            return .custom("BarlowCondensed-Bold", size: size, relativeTo: style)
+        }
+        return .system(size: size, weight: .bold, design: .default)
+    }
+
+    static func display(_ style: Font.TextStyle = .largeTitle) -> Font {
+        let size: CGFloat
+        switch style {
+        case .largeTitle: size = 40
+        case .title: size = 34
+        case .title2: size = 28
+        case .title3: size = 22
+        default: size = 20
+        }
+        return display(size: size, relativeTo: style)
+    }
+}
+
+extension Font {
+    static func trainingDisplay(_ style: Font.TextStyle = .largeTitle) -> Font {
+        TrainingTypography.display(style)
+    }
+
+    static func trainingDisplay(size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+        TrainingTypography.display(size: size, relativeTo: style)
     }
 }
 
@@ -40,10 +78,12 @@ private extension Color {
 extension View {
     func trainingPanel(padding: CGFloat = 20) -> some View {
         self.padding(padding)
-            .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: 24))
-            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(TrainingTheme.border, lineWidth: 1))
-            .shadow(color: TrainingTheme.shadow.opacity(0.045), radius: 16, x: 0, y: 6)
+            .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(TrainingTheme.border.opacity(0.9), lineWidth: 1))
+            .shadow(color: TrainingTheme.shadow.opacity(0.06), radius: 18, x: 0, y: 8)
     }
+
     func trainingScreen() -> some View {
         self.background(TrainingTheme.background)
             .foregroundStyle(TrainingTheme.primary)
@@ -56,24 +96,27 @@ struct TrainingButtonStyle: ButtonStyle {
     var prominent = true
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
+            .font(.trainingDisplay(.title3))
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 3)
-            .foregroundStyle(prominent ? Color.white : TrainingTheme.primary)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 4)
+            .foregroundStyle(prominent ? TrainingTheme.onAccent : TrainingTheme.primary)
             .background {
                 if prominent {
-                    RoundedRectangle(cornerRadius: 18).fill(TrainingTheme.actionGradient)
+                    Capsule(style: .continuous).fill(TrainingTheme.actionGradient)
                 } else {
-                    RoundedRectangle(cornerRadius: 18).fill(TrainingTheme.surface)
+                    Capsule(style: .continuous).fill(TrainingTheme.surface)
                 }
             }
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(prominent ? .white.opacity(0.2) : TrainingTheme.border, lineWidth: 1))
-            .shadow(color: prominent ? TrainingTheme.accent.opacity(0.2) : .clear, radius: 12, y: 5)
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
-            .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
+            .overlay(
+                Capsule(style: .continuous)
+                    .strokeBorder(prominent ? Color.white.opacity(0.15) : TrainingTheme.border, lineWidth: 1)
+            )
+            .shadow(color: prominent ? TrainingTheme.accent.opacity(0.25) : .clear, radius: 14, y: 6)
+            .opacity(configuration.isPressed ? 0.88 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.72), value: configuration.isPressed)
     }
 }
 
@@ -83,8 +126,9 @@ struct Eyebrow: View {
     var body: some View {
         Text(text.uppercased())
             .font(.caption.weight(.semibold))
-            .tracking(1.5)
+            .tracking(1.4)
             .foregroundStyle(color)
+            .accessibilityLabel(text)
     }
 }
 
@@ -97,10 +141,10 @@ struct StatusPill: View {
             Text(text)
         }
         .font(.caption.weight(.semibold))
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .foregroundStyle(TrainingTheme.mint)
-        .background(TrainingTheme.mint.opacity(0.10), in: Capsule())
+        .background(TrainingTheme.mint.opacity(0.12), in: Capsule())
         .accessibilityElement(children: .combine)
     }
 }
@@ -109,9 +153,13 @@ struct SectionHeading: View {
     let title: String
     var subtitle: String?
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
-            if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(TrainingTheme.secondary) }
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+            if let subtitle {
+                Text(subtitle).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -122,9 +170,9 @@ struct SymbolTile: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.title3)
-            .foregroundStyle(TrainingTheme.mint)
+            .foregroundStyle(TrainingTheme.accent)
             .frame(width: 48, height: 48)
-            .background(TrainingTheme.mint.opacity(0.08), in: RoundedRectangle(cornerRadius: 13))
+            .background(TrainingTheme.accentSoft.opacity(0.65), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -148,8 +196,14 @@ struct ChoiceRow: View {
             .padding(.vertical, 12)
             .padding(.horizontal, 16)
             .frame(minHeight: 56)
-            .background(selected ? TrainingTheme.mint.opacity(0.06) : TrainingTheme.surface, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(selected ? TrainingTheme.mint.opacity(0.4) : TrainingTheme.border))
+            .background(
+                selected ? TrainingTheme.mint.opacity(0.08) : TrainingTheme.surface,
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(selected ? TrainingTheme.mint.opacity(0.45) : TrainingTheme.border)
+            )
         }
         .buttonStyle(TrainingCardButtonStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])

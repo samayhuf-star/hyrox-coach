@@ -17,6 +17,8 @@ on:
         description: "CFBundleVersion (must be higher than the highest build in App Store Connect)"
         required: true
   pull_request:
+  push:
+    branches: [main]
 
 concurrency:
   group: ios-${{ github.ref }}

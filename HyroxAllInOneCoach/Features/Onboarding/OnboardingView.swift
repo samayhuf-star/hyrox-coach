@@ -63,7 +63,7 @@ struct OnboardingView: View {
             }
             HStack(spacing: 5) {
                 ForEach(0..<5, id: \.self) { step in
-                    Capsule().fill(step <= page ? TrainingTheme.mint : TrainingTheme.border).frame(height: 4)
+                    Capsule().fill(step <= page ? TrainingTheme.primary : TrainingTheme.border).frame(height: 4)
                 }
             }
             .accessibilityElement(children: .ignore).accessibilityLabel("Setup step \(page + 1) of 5")
@@ -88,8 +88,6 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 22) {
             WelcomeHeroView().accessibilityFocused($headingFocused)
-            benefit("Small steps. Real momentum.", detail: "Guided sessions, flexible rest and a little celebration for every effort.", symbol: "sparkles")
-                .trainingReveal(delay: 0.22)
             Label("No account needed · Works offline", systemImage: "checkmark.shield")
                 .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
         }
@@ -181,7 +179,7 @@ struct OnboardingView: View {
                 if page < 4 { move(to: page + 1) }
                 else { finish(useCurrentSetup: false) }
             } label: {
-                Label(page == 4 ? "Let’s train" : (page == 0 ? "Make it yours" : "Continue"),
+                Label(page == 4 ? "Let’s train" : (page == 0 ? "Build my plan" : "Continue"),
                       systemImage: page == 4 ? "checkmark" : "arrow.right")
             }
             .buttonStyle(TrainingButtonStyle())
@@ -193,8 +191,8 @@ struct OnboardingView: View {
     }
     private func heading(_ title: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Eyebrow(text: page == 0 ? "Welcome to Hybrid Training" : "Make it yours · \(page + 1) / 5", color: TrainingTheme.mint)
-            Text(title).font(.largeTitle.weight(.bold)).fixedSize(horizontal: false, vertical: true)
+            Eyebrow(text: page == 0 ? "Welcome to Surefit Hyrox" : "Make it yours · \(page + 1) / 5", color: TrainingTheme.mint)
+            Text(title).font(.trainingDisplay(size: 34)).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader).accessibilityFocused($headingFocused)
             Text(detail).font(.body).foregroundStyle(TrainingTheme.secondary)
         }
