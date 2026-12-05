@@ -1,76 +1,109 @@
 import SwiftUI
 
+/// The big readout. Timed steps show the time left; reps and distance steps show the target,
+/// with the step's elapsed time underneath. Tabular digits so nothing jumps while counting.
 struct WorkoutClockView: View {
     let session: ActiveSession
     let current: ExpandedStep
+    let units: UnitSystem
+    let tone: TrainingTone
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .largeTitle) private var clockSize = 88.0
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize = 128.0
     private var timed: Bool { current.step.targetKind == .time }
-    private var accent: Color {
-        session.isPaused ? TrainingTheme.blue : TrainingTheme.accent
+    private var numberColor: Color {
+        switch tone {
+        case .rest: TrainingTheme.rest
+        case .neutral: TrainingTheme.secondary
+        default: TrainingTheme.primary
+        }
     }
+    private var barColor: Color { tone == .rest ? TrainingTheme.rest : (tone == .neutral ? TrainingTheme.secondary : TrainingTheme.accent) }
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             let elapsed = session.stepElapsed(at: context.date)
-            let displayed = timed ? max(0, current.step.target - elapsed) : elapsed
-            VStack(spacing: 16) {
-                dial(displayed: displayed, elapsed: elapsed)
-                Text(timed ? "This step advances automatically." : "Tap Done when you’ve finished. Measured by you, not your phone.")
-                    .font(.subheadline).foregroundStyle(TrainingTheme.secondary).multilineTextAlignment(.center)
-                Label("Session \(TrainingFormat.clock(session.totalElapsed(at: context.date)))", systemImage: "clock")
-                    .font(.subheadline.monospacedDigit()).foregroundStyle(TrainingTheme.secondary)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(TrainingTheme.inset, in: Capsule())
-            }.frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 14) {
+                if timed { timedReadout(elapsed: elapsed) } else { manualReadout(elapsed: elapsed) }
+                HStack {
+                    Label("Session \(TrainingFormat.clock(session.totalElapsed(at: context.date)))", systemImage: "clock")
+                        .font(.subheadline.monospacedDigit().weight(.semibold)).foregroundStyle(TrainingTheme.secondary)
+                    Spacer()
+                    Text(timed ? "Advances automatically" : "Tap Done when finished")
+                        .font(.caption.weight(.semibold)).foregroundStyle(TrainingTheme.secondary)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: TrainingLayout.heroRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: TrainingLayout.heroRadius, style: .continuous)
+                .strokeBorder(tone == .neutral ? TrainingTheme.border : barColor.opacity(0.55), lineWidth: 1.5))
         }
     }
-    private func dial(displayed: Double, elapsed: Double) -> some View {
-        let fraction = timed ? max(0, min(1, displayed / max(1, current.step.target)))
-            : Double(session.cursor) / Double(max(1, session.steps.count))
-        return ZStack {
-            Circle().fill(RadialGradient(colors: [accent.opacity(0.08), .clear], center: .center, startRadius: 0, endRadius: 150))
-            DialTicks().stroke(TrainingTheme.secondary.opacity(0.3), lineWidth: 1).padding(1)
-            Circle().stroke(TrainingTheme.border, lineWidth: 12).padding(15)
-            Circle().trim(from: 0, to: fraction)
-                .stroke(accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                .rotationEffect(.degrees(-90)).padding(15)
-                .animation(reduceMotion ? nil : .linear(duration: 0.5), value: fraction)
-            readout(displayed: displayed)
-        }
-        .aspectRatio(1, contentMode: .fit).frame(maxWidth: 300)
-    }
-    private func readout(displayed: Double) -> some View {
-        VStack(spacing: 12) {
-            Image(systemName: session.isPaused ? "pause.fill" : current.step.exercise.symbol)
-                .font(.title2).foregroundStyle(accent).accessibilityHidden(true)
-            Eyebrow(text: session.isPaused ? "Paused" : (timed ? "Time remaining" : "Step elapsed"))
-            Text(TrainingFormat.clock(displayed))
-                .font(.custom("BarlowCondensed-Bold", size: clockSize).monospacedDigit())
-                .minimumScaleFactor(0.35).lineLimit(1)
-                .contentTransition(.numericText(countsDown: timed))
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: Int(displayed))
-                .accessibilityLabel(timed ? "Time remaining" : "Step elapsed")
-                .accessibilityValue(TrainingFormat.clock(displayed))
-            Text(session.isPaused ? "Take the time you need" : (timed ? "One step at a time" : "Ring: recorded session steps"))
-                .font(.caption).foregroundStyle(TrainingTheme.secondary)
-                .multilineTextAlignment(.center)
-        }.padding(34)
-    }
-}
 
-private struct DialTicks: Shape {
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let radius = min(rect.width, rect.height) / 2
-        var path = Path()
-        for index in 0..<60 {
-            let angle = Double(index) / 60 * .pi * 2
-            let length: CGFloat = index.isMultiple(of: 5) ? 7 : 3
-            let outer = CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
-            let inner = CGPoint(x: center.x + cos(angle) * (radius - length), y: center.y + sin(angle) * (radius - length))
-            path.move(to: inner)
-            path.addLine(to: outer)
+    private func timedReadout(elapsed: Double) -> some View {
+        let remaining = max(0, current.step.target - elapsed)
+        let fraction = 1 - max(0, min(1, remaining / max(1, current.step.target)))
+        return VStack(alignment: .leading, spacing: 10) {
+            Eyebrow(text: tone == .neutral ? "Paused · time left" : (current.phase == .rest ? "Rest · time left" : "Time left"),
+                    color: barColor)
+            Text(TrainingFormat.clock(remaining))
+                .font(.trainingNumber(clockSize))
+                .foregroundStyle(numberColor)
+                .minimumScaleFactor(0.4).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentTransition(.numericText(countsDown: true))
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: Int(remaining))
+                .accessibilityLabel(current.phase == .rest ? "Rest time remaining" : "Time remaining")
+                .accessibilityValue(TrainingFormat.clock(remaining))
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(TrainingTheme.inset)
+                    Capsule().fill(barColor).frame(width: geometry.size.width * fraction)
+                        .animation(reduceMotion ? nil : .linear(duration: 0.5), value: fraction)
+                }
+            }
+            .frame(height: 10)
+            .accessibilityHidden(true)
         }
-        return path
+    }
+
+    private func manualReadout(elapsed: Double) -> some View {
+        let target = targetParts
+        return VStack(alignment: .leading, spacing: 8) {
+            Eyebrow(text: tone == .neutral ? "Paused · target" : "Target", color: barColor)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(target.value)
+                    .font(.trainingNumber(clockSize))
+                    .foregroundStyle(numberColor)
+                    .minimumScaleFactor(0.4).lineLimit(1)
+                Text(target.unit)
+                    .font(.trainingDisplay(.title)).foregroundStyle(barColor)
+                    .lineLimit(1)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Target \(current.step.targetText(units: units))")
+            if let load = target.load {
+                Label(load, systemImage: "scalemass.fill").font(.title3.weight(.bold)).foregroundStyle(TrainingTheme.primary)
+            }
+            HStack(spacing: 8) {
+                Text("STEP TIME").font(.caption.weight(.heavy)).tracking(1).foregroundStyle(TrainingTheme.secondary)
+                Text(TrainingFormat.clock(elapsed)).font(.trainingNumber(28, relativeTo: .title2))
+                    .foregroundStyle(TrainingTheme.primary)
+                    .contentTransition(.numericText())
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: Int(elapsed))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Step elapsed \(TrainingFormat.clock(elapsed))")
+        }
+    }
+
+    private var targetParts: (value: String, unit: String, load: String?) {
+        let step = current.step
+        let load = step.loadKg > 0 ? "\(TrainingFormat.number(units.displayLoad(step.loadKg))) \(units.loadUnit)" : nil
+        switch step.targetKind {
+        case .repetitions: return (TrainingFormat.number(step.target), "REPS", load)
+        case .distance: return (TrainingFormat.number(units.displayDistance(step.target)), units.distanceUnit.uppercased(), load)
+        case .time: return (TrainingFormat.clock(step.target), "", load)
+        }
     }
 }
