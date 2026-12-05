@@ -41,6 +41,9 @@ final class DesignScreenshotTests: XCTestCase {
         try captureWorkoutPlayer()
         try captureCoach()
         try capturePaywall()
+        try captureDivisionOnboarding()
+        try capturePersonalRecords()
+        try captureShareCard()
     }
 
     private func captureOnboardingFlow() throws {
@@ -54,12 +57,25 @@ final class DesignScreenshotTests: XCTestCase {
         capture("onboarding-level")
         tapOnboardingPrimary()
         sleep(1)
+        tapOnboardingPrimary()
+        sleep(1)
+        tapOnboardingPrimary()
+        sleep(1)
         capture("onboarding-rhythm")
         app.terminate()
     }
 
+    private func captureDivisionOnboarding() throws {
+        app.launchArguments = ["-screenshotHarness", "-ephemeralStorage", "-onboardingDivisionPage"]
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
+        sleep(2)
+        capture("onboarding-division")
+        app.terminate()
+    }
+
     private func captureTodayHome() throws {
-        launchHarness(["-skipOnboarding", "-skipPaywall"])
+        launchHarness(["-skipOnboarding", "-skipPaywall", "-seedRaceCountdown"])
         sleep(2)
         capture("today-home")
         app.terminate()
@@ -90,6 +106,20 @@ final class DesignScreenshotTests: XCTestCase {
         launchHarness(["-skipOnboarding", "-forcePaywall"])
         sleep(2)
         capture("paywall")
+        app.terminate()
+    }
+
+    private func capturePersonalRecords() throws {
+        launchHarness(["-skipOnboarding", "-skipPaywall", "-openPersonalRecords"])
+        sleep(2)
+        capture("personal-records")
+        app.terminate()
+    }
+
+    private func captureShareCard() throws {
+        launchHarness(["-skipOnboarding", "-skipPaywall", "-openSharePreview"])
+        sleep(2)
+        capture("share-card")
         app.terminate()
     }
 

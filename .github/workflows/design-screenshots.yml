@@ -9,6 +9,8 @@ on:
       - cursor/design-screenshots
       - cursor/design-screenshots-8bd2
       - cursor/repz-inspired-redesign-8bd2
+      - cursor/quick-wins-8
+      - 'cursor/quick-wins/**'
       - 'cursor/design-screenshots/**'
       - 'cursor/repz-inspired-redesign/**'
 

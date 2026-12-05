@@ -151,7 +151,10 @@ struct AdjustWorkoutView: View {
         .padding(.horizontal, 20).padding(.vertical, 12)
         .background(TrainingTheme.background)
     }
-    private func rebuild() { draft = WorkoutFactory.make(draft.family, preferences: preferences) }
+    private func rebuild() {
+        let journey = repository.state.journey ?? TrainingJourney()
+        draft = WorkoutFactory.make(draft.family, preferences: preferences, journey: journey)
+    }
     private func canDelete(_ destination: StepEditorDestination) -> Bool {
         if destination.isNew { return false }
         switch destination.phase {

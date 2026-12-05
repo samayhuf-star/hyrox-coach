@@ -37,8 +37,10 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.healthcare-fitness</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Surefit Hyrox can use the camera to guide exercise form when you open an exercise demo with pose coaching.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Surefit Hyrox can save completed workouts to Apple Health when you turn this on in settings.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Surefit Hyrox does not record audio unless you enable a future voice feature; microphone access is not required for core training.</string>
 	<key>NSUserNotificationUsageDescription</key>

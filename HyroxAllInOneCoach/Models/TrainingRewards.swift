@@ -23,6 +23,9 @@ struct TrainingJourney: Codable, Equatable, Sendable {
     var goal: TrainingGoal = .feelFitter
     var weeklyDays = 3
     var rewardsEnabled = true
+    var division: HyroxDivision = .openMen
+    var raceDate: Date?
+    var focusStation: HyroxStation?
 }
 
 struct TrainingBadge: Identifiable, Equatable {

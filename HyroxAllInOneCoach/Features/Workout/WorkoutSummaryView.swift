@@ -11,6 +11,7 @@ struct WorkoutSummaryView: View {
     @State private var confirmDelete = false
     @State private var confirmDiscard = false
     @State private var confirmClose = false
+    @State private var shareURL: URL?
 
     init(repository: TrainingRepository, engine: WorkoutSessionEngine, record: SessionRecord, isNew: Bool) {
         self.repository = repository
@@ -24,6 +25,7 @@ struct WorkoutSummaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     celebration
+                    shareSection
                     stats
                     effortSection
                     noteSection
@@ -56,13 +58,21 @@ struct WorkoutSummaryView: View {
             .onChange(of: draft) { _, record in if isNew { engine.updateSummary(record) } }
             .interactiveDismissDisabled(!isNew && draft != original)
             .trainingScreen()
+            .task(id: draft.id) { await prepareShareURL() }
         }
+    }
+    private var journey: TrainingJourney { repository.state.journey ?? TrainingJourney() }
+    private var newPRKeys: Set<String> {
+        PersonalRecords.newKeys(session: draft, allSessions: repository.sessions, units: repository.preferences.units)
     }
     private var celebration: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 SymbolTile(symbol: "checkmark.seal.fill")
                 Spacer()
+                if !newPRKeys.isEmpty {
+                    StatusPill(text: "NEW PR", symbol: "rosette")
+                }
                 StatusPill(text: isNew ? "Ready to save" : "Saved on iPhone", symbol: isNew ? nil : "checkmark")
             }
             Text(draft.completedCount > 0 ? "You showed up." : "Listen to your body.")
@@ -143,6 +153,33 @@ struct WorkoutSummaryView: View {
             }
             .trainingPanel(padding: 16)
         }
+    }
+    private var shareSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionHeading(title: "Share your work", subtitle: "Branded card · no leaderboard")
+            WorkoutShareCardView(record: draft, journey: journey, newPREmblems: Array(newPRKeys))
+            if let shareURL {
+                ShareLink(item: shareURL, preview: SharePreview("Surefit Hyrox session", image: sharePreviewImage)) {
+                    Label("Share workout card", systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .buttonStyle(TrainingButtonStyle(prominent: false))
+            }
+        }
+    }
+    private var sharePreviewImage: Image {
+        if let image = WorkoutShareRenderer.image(record: draft, journey: journey, newPRs: Array(newPRKeys)) {
+            return Image(uiImage: image)
+        }
+        return Image(systemName: "figure.run")
+    }
+    @MainActor
+    private func prepareShareURL() async {
+        guard let image = WorkoutShareRenderer.image(record: draft, journey: journey, newPRs: Array(newPRKeys)),
+              let data = image.pngData() else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("surefit-share-\(draft.id.uuidString).png")
+        try? data.write(to: url, options: .atomic)
+        shareURL = url
     }
     private var actions: some View {
         VStack(spacing: 10) {

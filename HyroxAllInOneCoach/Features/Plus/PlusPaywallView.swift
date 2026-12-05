@@ -179,7 +179,7 @@ struct PlusPaywallView: View {
                 HStack(spacing: 18) { policyButtons }
                 VStack(alignment: .leading, spacing: 6) { policyButtons }
             }
-            Text("Apple Health, Watch tracking and personalized coaching are not included.")
+            Text("Optional Apple Health export and widgets are free. Watch workout player and personalized coaching are not included.")
                 .font(.footnote).foregroundStyle(TrainingTheme.secondary)
         }
     }

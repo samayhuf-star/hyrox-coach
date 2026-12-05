@@ -19,6 +19,14 @@ enum ScreenshotLaunchConfig {
     static var openCoach: Bool { isActive && arguments.contains("-openCoach") }
 
     static var openWorkoutPlayer: Bool { isActive && arguments.contains("-openWorkoutPlayer") }
+
+    static var seedRaceCountdown: Bool { isActive && arguments.contains("-seedRaceCountdown") }
+
+    static var onboardingDivisionPage: Bool { isActive && arguments.contains("-onboardingDivisionPage") }
+
+    static var openPersonalRecords: Bool { isActive && arguments.contains("-openPersonalRecords") }
+
+    static var openSharePreview: Bool { isActive && arguments.contains("-openSharePreview") }
 }
 
 /// In-memory storage so each screenshot launch starts from a clean training profile.

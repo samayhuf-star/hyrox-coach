@@ -42,10 +42,20 @@ struct TrainingPreferencesView: View {
                     Text("Custom workout creation and detailed insights. Daily training, starter edits, saved history and rewards stay free.")
                         .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 }.listRowBackground(TrainingTheme.surface)
+                Section {
+                    Toggle("Save completed workouts to Apple Health", isOn: $draft.writeWorkoutsToHealth)
+                        .onChange(of: draft.writeWorkoutsToHealth) { _, enabled in
+                            guard enabled else { return }
+                            Task { _ = await HealthWorkoutWriter.requestAuthorizationIfNeeded() }
+                        }
+                } header: { Text("Apple Health") } footer: {
+                    Text("Write-only: saves a functional-strength workout with duration when you finish a session. No heart rate or GPS is read.")
+                }
+                .listRowBackground(TrainingTheme.surface)
                 Section("Your data") {
                     Label("Saved on this iPhone", systemImage: "iphone")
                     Label("Works without an account", systemImage: "person.crop.circle.badge.checkmark")
-                    Text("Workouts, history and your active session stay on this device. This version does not connect to Apple Health or Apple Watch.")
+                    Text("Widgets and Live Activities read a summary from the shared app group on this device.")
                         .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 }
                 .listRowBackground(TrainingTheme.surface)

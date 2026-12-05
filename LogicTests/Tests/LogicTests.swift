@@ -469,13 +469,16 @@ final class RaceContentTests: XCTestCase {
         XCTAssertEqual(w.timeBudget, w.estimatedMinutes)
     }
 
-    @MainActor func testRaceRehearsalScalesByLevelAndWorksWithoutKit() async {
+    @MainActor func testRaceRehearsalUsesDivisionLoadsAndWorksWithoutKit() async {
         var p = AthletePreferences(); p.level = .beginner; p.equipment = Set(Equipment.allCases)
-        let half = WorkoutFactory.make(.raceRehearsal, preferences: p)
-        XCTAssertEqual(stride(from: 1, to: 16, by: 2).map { half.main[$0].target }, [500, 25, 25, 40, 500, 100, 50, 50])
-        XCTAssertEqual(half.main[0].target, 500)
+        var openJourney = TrainingJourney(); openJourney.division = .openWomen
+        let openWomen = WorkoutFactory.make(.raceRehearsal, preferences: p, journey: openJourney)
+        XCTAssertEqual(openWomen.main[3].loadKg, 102, accuracy: 0.1)
+        var proJourney = TrainingJourney(); proJourney.division = .proMen
+        let pro = WorkoutFactory.make(.raceRehearsal, preferences: p, journey: proJourney)
+        XCTAssertEqual(pro.main[3].loadKg, 202, accuracy: 0.1)
         p.equipment = []
-        let bare = WorkoutFactory.make(.raceRehearsal, preferences: p)
+        let bare = WorkoutFactory.make(.raceRehearsal, preferences: p, journey: openJourney)
         XCTAssertEqual(bare.main.count, 16)
         XCTAssertTrue(bare.equipment.isEmpty, "no kit needed")
         XCTAssertTrue(bare.expandedSteps.allSatisfy { $0.step.target > 0 && $0.step.estimatedSeconds > 0 })

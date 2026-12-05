@@ -99,6 +99,13 @@ struct TrainingRootView: View {
         if ScreenshotLaunchConfig.forcePaywall {
             gatePaywall = true
         }
+        if ScreenshotLaunchConfig.seedRaceCountdown {
+            var journey = repository.state.journey ?? TrainingJourney()
+            journey.raceDate = Calendar.current.date(byAdding: .day, value: 42, to: .now)
+            journey.division = .openMen
+            journey.focusStation = .row
+            _ = repository.saveJourney(journey)
+        }
     }
     private func finishOnboarding() {
         if plus.isPlus { dismissPaywall() }

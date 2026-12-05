@@ -12,6 +12,7 @@ struct OnboardingView: View {
     @State private var preferences: AthletePreferences
     @State private var journey: TrainingJourney
     @State private var rebuildStarters: Bool
+    @State private var hasRaceDate = false
 
     init(repository: TrainingRepository, isReview: Bool = false, onCompleted: @escaping () -> Void = {}) {
         self.repository = repository
@@ -43,6 +44,9 @@ struct OnboardingView: View {
         .trainingScreen()
         .interactiveDismissDisabled(!isReview)
         .onChange(of: page) { _, _ in headingFocused = true }
+        .onAppear {
+            if ScreenshotLaunchConfig.onboardingDivisionPage { page = 2 }
+        }
     }
     private var pageTransition: AnyTransition {
         if reduceMotion { return .opacity }
@@ -62,11 +66,11 @@ struct OnboardingView: View {
                     .frame(width: 44, height: 44).accessibilityHidden(true)
             }
             HStack(spacing: 5) {
-                ForEach(0..<5, id: \.self) { step in
+                ForEach(0..<7, id: \.self) { step in
                     Capsule().fill(step <= page ? TrainingTheme.primary : TrainingTheme.border).frame(height: 4)
                 }
             }
-            .accessibilityElement(children: .ignore).accessibilityLabel("Setup step \(page + 1) of 5")
+            .accessibilityElement(children: .ignore).accessibilityLabel("Setup step \(page + 1) of 7")
             if isReview {
                 Button("Cancel") { dismiss() }.frame(minHeight: 44)
             } else {
@@ -80,8 +84,10 @@ struct OnboardingView: View {
         switch page {
         case 0: welcome
         case 1: levelChoices
-        case 2: rhythmChoices
-        case 3: equipmentChoices
+        case 2: divisionChoices
+        case 3: raceAndFocusChoices
+        case 4: rhythmChoices
+        case 5: equipmentChoices
         default: ready
         }
     }
@@ -90,6 +96,43 @@ struct OnboardingView: View {
             WelcomeHeroView().accessibilityFocused($headingFocused)
             Label("No account needed · Works offline", systemImage: "checkmark.shield")
                 .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+        }
+    }
+    private var divisionChoices: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            heading("Your HYROX division.", detail: "We use official-style station loads and distances for race rehearsal workouts.")
+            ForEach(HyroxDivision.allCases) { division in
+                ChoiceRow(title: division.title, selected: journey.division == division) {
+                    withAnimation(selectionAnimation) { journey.division = division }
+                }
+            }
+            SafetyNote()
+        }
+        .accessibilityIdentifier("onboarding.division")
+    }
+    private var raceAndFocusChoices: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            heading("Race day & focus.", detail: "Optional race date for your countdown. Pick a station to emphasize in training.")
+            Toggle("I have a target race date", isOn: $hasRaceDate).font(.headline)
+            if hasRaceDate {
+                DatePicker("Race date", selection: Binding(get: { journey.raceDate ?? .now }, set: { journey.raceDate = $0 }),
+                           in: Date()..., displayedComponents: .date)
+            }
+            SectionHeading(title: "Weakest station (optional)")
+            ForEach(HyroxStation.raceOrder) { station in
+                ChoiceRow(title: station.title, selected: journey.focusStation == station) {
+                    withAnimation(selectionAnimation) {
+                        journey.focusStation = journey.focusStation == station ? nil : station
+                    }
+                }
+            }
+        }
+        .onAppear {
+            hasRaceDate = journey.raceDate != nil
+        }
+        .onChange(of: hasRaceDate) { _, enabled in
+            if !enabled { journey.raceDate = nil }
+            else if journey.raceDate == nil { journey.raceDate = Calendar.current.date(byAdding: .day, value: 56, to: .now) }
         }
     }
     private var levelChoices: some View {
@@ -169,22 +212,22 @@ struct OnboardingView: View {
                         .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 }.trainingPanel()
             }
-            Text("Apple Health and Apple Watch are not connected in this version. Your training stays on this iPhone.")
+            Text("Optional: save completed workouts to Apple Health in Settings. Widgets and Live Activities use your plan when enabled.")
                 .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
         }
     }
     private var bottomBar: some View {
         VStack(spacing: 9) {
             Button {
-                if page < 4 { move(to: page + 1) }
+                if page < 6 { move(to: page + 1) }
                 else { finish(useCurrentSetup: false) }
             } label: {
-                Label(page == 4 ? "Let’s train" : (page == 0 ? "Build my plan" : "Continue"),
-                      systemImage: page == 4 ? "checkmark" : "arrow.right")
+                Label(page == 6 ? "Let’s train" : (page == 0 ? "Build my plan" : "Continue"),
+                      systemImage: page == 6 ? "checkmark" : "arrow.right")
             }
             .buttonStyle(TrainingButtonStyle())
             .accessibilityIdentifier("onboarding.primaryAction")
-            Text(page == 4 ? "You can change these choices anytime." : "About a minute to make this your own.")
+            Text(page == 6 ? "You can change these choices anytime." : "About a minute to make this your own.")
                 .font(.caption).foregroundStyle(TrainingTheme.secondary)
         }
         .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 8)
@@ -192,7 +235,7 @@ struct OnboardingView: View {
     }
     private func heading(_ title: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Eyebrow(text: page == 0 ? "Welcome to Surefit Hyrox" : "Make it yours · \(page + 1) / 5", color: TrainingTheme.mint)
+            Eyebrow(text: page == 0 ? "Welcome to Surefit Hyrox" : "Make it yours · \(page + 1) / 7", color: TrainingTheme.accent)
             Text(title).font(.trainingDisplay(size: 34)).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader).accessibilityFocused($headingFocused)
             Text(detail).font(.body).foregroundStyle(TrainingTheme.secondary)
