@@ -262,7 +262,8 @@ struct ProfileView: View {
     // MARK: Bindings
 
     /// Reads from and saves straight to the repository.
-    private func preferenceBinding<Value>(_ keyPath: WritableKeyPath<AthletePreferences, Value>) -> Binding<Value> {
+    /// The key path is `& Sendable` because Binding's get/set closures are `@Sendable` under Swift 6.
+    private func preferenceBinding<Value>(_ keyPath: WritableKeyPath<AthletePreferences, Value> & Sendable) -> Binding<Value> {
         Binding(
             get: { repository.preferences[keyPath: keyPath] },
             set: { value in
