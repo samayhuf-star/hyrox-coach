@@ -20,16 +20,18 @@ enum WorkoutLiveActivityController {
     static func sync(session: ActiveSession) {
         guard let activity else { return }
         let state = contentState(for: session)
-        Task { await activity.update(.init(state: state, staleDate: nil)) }
+        Task { @MainActor in
+            await activity.update(.init(state: state, staleDate: nil))
+        }
     }
 
     static func end(dismiss: Bool = false) {
         guard let activity else { return }
         let final = activity.content.state
-        Task {
+        self.activity = nil
+        Task { @MainActor in
             await activity.end(.init(state: final, staleDate: nil), dismissalPolicy: dismiss ? .immediate : .default)
         }
-        self.activity = nil
     }
 
     private static func contentState(for session: ActiveSession) -> WorkoutActivityAttributes.ContentState {
