@@ -3,11 +3,9 @@ import XCTest
 final class DesignScreenshotTests: XCTestCase {
     private var app: XCUIApplication!
 
-    private var appearancePrefix: String {
-        ProcessInfo.processInfo.environment["SCREENSHOT_APPEARANCE"] ?? "appearance"
-    }
+    private var appearancePrefix = "appearance"
 
-    /// Writes next to the repo’s `shots/<appearance>/` folder (works on GitHub Actions when env is not forwarded).
+    /// Writes under the repo’s `shots/<appearance>/` (GitHub Actions does not always forward env to XCTest).
     private var shotsDirectory: URL {
         if let path = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !path.isEmpty {
             return URL(fileURLWithPath: path, isDirectory: true)
@@ -22,11 +20,21 @@ final class DesignScreenshotTests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
-        try FileManager.default.createDirectory(at: shotsDirectory, withIntermediateDirectories: true)
         app = XCUIApplication()
     }
 
-    func testCaptureDesignScreens() throws {
+    func testCaptureDesignScreensDark() throws {
+        appearancePrefix = ProcessInfo.processInfo.environment["SCREENSHOT_APPEARANCE"] ?? "dark"
+        try runAllCaptures()
+    }
+
+    func testCaptureDesignScreensLight() throws {
+        appearancePrefix = ProcessInfo.processInfo.environment["SCREENSHOT_APPEARANCE"] ?? "light"
+        try runAllCaptures()
+    }
+
+    private func runAllCaptures() throws {
+        try FileManager.default.createDirectory(at: shotsDirectory, withIntermediateDirectories: true)
         try captureOnboardingFlow()
         try captureTodayHome()
         try captureTrainingPlan()
