@@ -1,0 +1,46 @@
+# Capture Hybrid Trainer redesign screens on a free GitHub-hosted Mac runner.
+# Simulator only. Does not archive, sign, use EAS, or upload to TestFlight.
+name: Simulator redesign screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [redesign/2026-12-modern]
+
+concurrency:
+  group: sim-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: macos-15
+    timeout-minutes: 50
+    env:
+      SCHEME: HyroxAllInOneCoach
+      PROJECT: HyroxAllInOneCoach.xcodeproj
+      BUNDLE_ID: com.superapp.hyroxallinonecoachyzr40
+      OUT: ${{ github.workspace }}/screenshot-out
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Capture screenshots
+        run: bash scripts/capture-sim-screenshots.sh
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyrox-redesign-screenshots
+          path: screenshot-out
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,7 +1,5 @@
 import SwiftUI
 
-enum TrainingTab: Hashable { case today, plan }
-
 /// What a planned or finished day is mostly about. Drives the colour of its square.
 enum PlanDayKind: Sendable {
     case run, strength, raceStyle
@@ -12,11 +10,34 @@ enum PlanDayKind: Sendable {
         case .raceStyle: return "Race-style"
         }
     }
+    var summary: String {
+        switch self {
+        case .run: return "Running with strength between efforts."
+        case .strength: return "Station strength: squats, lunges, carries, ergs."
+        case .raceStyle: return "Run–station chains at a pace you could repeat."
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .run: return "figure.run"
+        case .strength: return "dumbbell.fill"
+        case .raceStyle: return "flag.checkered"
+        }
+    }
+    /// Text and icon colour (AA in both modes).
     var color: Color {
         switch self {
         case .run: return TrainingTheme.accent
-        case .strength: return TrainingTheme.mint
-        case .raceStyle: return TrainingTheme.primary
+        case .strength: return TrainingTheme.steel
+        case .raceStyle: return TrainingTheme.accentDeep
+        }
+    }
+    /// Solid fill with ink text on top.
+    var fill: Color {
+        switch self {
+        case .run: return TrainingTheme.goldFill
+        case .strength: return Color(hex: 0xB8C4D6)
+        case .raceStyle: return TrainingTheme.amberFill
         }
     }
     init(family: WorkoutFamily) {
@@ -90,148 +111,302 @@ struct TrainingPlanBoard {
 
 struct TrainingPlanView: View {
     let repository: TrainingRepository
-    let chooseWorkout: () -> Void
+    let engine: WorkoutSessionEngine
+    let actions: ShellActions
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var weekIndex: Int?
+    @State private var selectedDay: Date?
     private var journey: TrainingJourney { repository.state.journey ?? TrainingJourney() }
-    private var board: TrainingPlanBoard {
-        TrainingPlanBoard(sessions: repository.sessions, weeklyDays: journey.weeklyDays)
-    }
-    var body: some View {
-        let plan = self.board
-        return VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 6) {
-                Eyebrow(text: "Your rhythm · 6 weeks", color: TrainingTheme.accent)
-                Text("Your plan").font(.trainingDisplay()).textCase(.uppercase)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            PlanGrid(board: plan)
-            if let week = plan.current { thisWeek(week) }
-            Button(action: chooseWorkout) {
-                Label("Choose a session", systemImage: "square.grid.2x2")
-            }
-            .buttonStyle(TrainingButtonStyle(prominent: false))
-            Text("A flexible aim, not a streak. Planned days are suggestions from the \(journey.weeklyDays) training days a week you chose; any saved session fills its day.")
-                .font(.footnote).foregroundStyle(TrainingTheme.secondary)
-        }
-    }
-    private func thisWeek(_ week: PlanWeek) -> some View {
-        let left = max(0, week.plannedCount - week.doneCount)
-        return HStack(spacing: 14) {
-            Text("\(week.doneCount)/\(week.plannedCount)")
-                .font(.trainingDisplay(.title2)).monospacedDigit()
-                .frame(width: 64, height: 64)
-                .overlay(Circle().strokeBorder(TrainingTheme.accent, lineWidth: 3))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("This week").font(.headline)
-                Text(left == 0 ? "Weekly aim reached. Rest counts too." : "\(left) session\(left == 1 ? "" : "s") to go")
-                    .font(.subheadline).foregroundStyle(TrainingTheme.mint)
-            }
-            Spacer(minLength: 0)
-        }
-        .trainingPanel(padding: 16)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("This week: \(week.doneCount) of \(week.plannedCount) sessions done")
-    }
-}
 
-private struct PlanGrid: View {
-    let board: TrainingPlanBoard
-    private let letters = ["M", "T", "W", "T", "F", "S", "S"]
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 7) {
-                Text("").frame(width: 28)
-                ForEach(Array(headerLetters.enumerated()), id: \.offset) { item in
-                    Text(item.element).font(.caption2.weight(.bold)).foregroundStyle(TrainingTheme.secondary)
-                        .frame(maxWidth: .infinity)
+        let board = TrainingPlanBoard(sessions: repository.sessions, weeklyDays: journey.weeklyDays)
+        let currentIndex = board.weeks.firstIndex { $0.isCurrent } ?? 0
+        let shownIndex = min(max(0, weekIndex ?? currentIndex), board.weeks.count - 1)
+        let week = board.weeks[shownIndex]
+        let day = week.days.first { $0.id == selectedDay } ?? week.days.first { $0.isToday } ?? week.days.first { $0.planned != nil } ?? week.days[0]
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header(board)
+                PlanOverview(board: board, shownWeek: week.id) { index in
+                    withAnimation(animation) { weekIndex = index; selectedDay = nil }
                 }
+                weekPager(board: board, index: shownIndex, week: week, selected: day)
+                PlanDayDetail(day: day, workout: suggestion(for: day, week: week), repository: repository,
+                              engine: engine, actions: actions)
+                    .id(day.id)
+                    .transition(.opacity)
+                legend
+                Text("A flexible aim, not a streak. Planned days follow the \(journey.weeklyDays) training days a week you chose; any saved session fills its day. Days without a plan are rest days.")
+                    .font(.footnote).foregroundStyle(TrainingTheme.secondary)
             }
-            .accessibilityHidden(true)
-            ForEach(board.weeks) { week in
-                HStack(spacing: 7) {
-                    Text("W\(week.id)").font(.caption.weight(.bold)).foregroundStyle(TrainingTheme.secondary)
-                        .frame(width: 28, alignment: .leading)
-                    ForEach(week.days) { day in PlanCell(day: day) }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Week \(week.id): \(week.doneCount) of \(week.plannedCount) sessions done")
-            }
-            HStack(spacing: 16) {
-                legend(.run)
-                legend(.strength)
-                legend(.raceStyle)
-            }
-            .padding(.top, 8)
+            .padding(.horizontal, TrainingLayout.gutter).padding(.top, 8).padding(.bottom, 24)
+            .frame(maxWidth: TrainingLayout.maxWidth).frame(maxWidth: .infinity)
         }
-        .trainingPanel(padding: 16)
+        .scrollIndicators(.hidden)
     }
-    /// Weekday initials starting from the calendar's first weekday.
-    private var headerLetters: [String] {
-        let symbols = Calendar.current.veryShortWeekdaySymbols
-        let first = Calendar.current.firstWeekday - 1
-        guard symbols.count == 7 else { return letters }
-        return (0..<7).map { symbols[($0 + first) % 7] }
+
+    private var animation: Animation? { reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.85) }
+
+    private func header(_ board: TrainingPlanBoard) -> some View {
+        let done = board.weeks.reduce(0) { $0 + $1.doneCount }
+        let planned = board.weeks.reduce(0) { $0 + $1.plannedCount }
+        return HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 4) {
+                Eyebrow(text: "\(journey.goal.title) · 6 weeks", color: TrainingTheme.accent)
+                Text("Your plan").trainingTitle().accessibilityAddTraits(.isHeader)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text("\(done)/\(planned)").font(.trainingNumber(30, relativeTo: .title2))
+                Text("SESSIONS").font(.caption2.weight(.bold)).tracking(1).foregroundStyle(TrainingTheme.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(done) of \(planned) planned sessions done this block")
+        }
     }
-    private func legend(_ kind: PlanDayKind) -> some View {
+
+    private func weekPager(board: TrainingPlanBoard, index: Int, week: PlanWeek, selected: PlanDay) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                pagerButton("chevron.left", label: "Previous week", enabled: index > 0) {
+                    weekIndex = index - 1; selectedDay = nil
+                }
+                Spacer()
+                VStack(spacing: 2) {
+                    Text("Week \(week.id)\(week.isCurrent ? " · this week" : "")").font(.headline)
+                    Text("\(week.doneCount) of \(week.plannedCount) sessions done").font(.caption)
+                        .foregroundStyle(week.doneCount >= week.plannedCount && week.plannedCount > 0 ? TrainingTheme.success : TrainingTheme.secondary)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer()
+                pagerButton("chevron.right", label: "Next week", enabled: index < board.weeks.count - 1) {
+                    weekIndex = index + 1; selectedDay = nil
+                }
+            }
+            HStack(spacing: 6) {
+                ForEach(week.days) { day in
+                    PlanDayButton(day: day, selected: day.id == selected.id) {
+                        withAnimation(animation) { selectedDay = day.id }
+                    }
+                }
+            }
+        }
+        .trainingPanel(padding: 14)
+        .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { value in
+            guard abs(value.translation.width) > abs(value.translation.height) * 1.5 else { return }
+            if value.translation.width < -40, index < board.weeks.count - 1 { withAnimation(animation) { weekIndex = index + 1; selectedDay = nil } }
+            if value.translation.width > 40, index > 0 { withAnimation(animation) { weekIndex = index - 1; selectedDay = nil } }
+        })
+    }
+
+    private func pagerButton(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button { withAnimation(animation, action) } label: {
+            Image(systemName: symbol).font(.body.weight(.bold))
+                .frame(width: 44, height: 44)
+                .background(TrainingTheme.inset, in: Circle())
+        }
+        .buttonStyle(TrainingCardButtonStyle())
+        .disabled(!enabled).opacity(enabled ? 1 : 0.35)
+        .accessibilityLabel(label)
+    }
+
+    private var legend: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { legendItems }
+            VStack(alignment: .leading, spacing: 8) { legendItems }
+        }
+    }
+    @ViewBuilder private var legendItems: some View {
+        legendItem(TrainingTheme.goldFill, "Run")
+        legendItem(PlanDayKind.strength.fill, "Strength")
+        legendItem(TrainingTheme.amberFill, "Race-style")
+        legendItem(TrainingTheme.border, "Rest")
         HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 3).fill(kind.color).frame(width: 12, height: 12)
-            Text(kind.title).font(.caption).foregroundStyle(TrainingTheme.secondary)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(TrainingTheme.success)
+            Text("Done").font(.caption).foregroundStyle(TrainingTheme.secondary)
+        }
+    }
+    private func legendItem(_ color: Color, _ title: String) -> some View {
+        HStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 4).fill(color).frame(width: 12, height: 12)
+            Text(title).font(.caption).foregroundStyle(TrainingTheme.secondary)
         }
         .accessibilityElement(children: .combine)
     }
-}
 
-private struct PlanCell: View {
-    let day: PlanDay
-    var body: some View {
-        Color.clear
-            .aspectRatio(1, contentMode: .fit)
-            .frame(maxWidth: .infinity)
-            .background { fill }
-            .overlay { if day.isToday { RoundedRectangle(cornerRadius: 11).strokeBorder(TrainingTheme.primary, lineWidth: 2).padding(-4) } }
-    }
-    @ViewBuilder private var fill: some View {
-        let shape = RoundedRectangle(cornerRadius: 9)
-        if let done = day.done {
-            shape.fill(done.color)
-        } else if let planned = day.planned {
-            shape.fill(TrainingTheme.inset).overlay(shape.strokeBorder(planned.color, lineWidth: 1.5))
-        } else {
-            shape.strokeBorder(TrainingTheme.border, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-        }
+    /// A workout that fits a planned day. Today prefers the session already selected on Today.
+    private func suggestion(for day: PlanDay, week: PlanWeek) -> WorkoutDefinition? {
+        guard let kind = day.planned else { return nil }
+        if let active = engine.active?.workout, day.isToday { return active }
+        if day.isToday, let selected = repository.selectedWorkout, PlanDayKind(family: selected.family) == kind { return selected }
+        let candidates = repository.workouts.filter { $0.family != .custom && PlanDayKind(family: $0.family) == kind }
+        guard !candidates.isEmpty else { return repository.selectedWorkout }
+        let dayIndex = (week.id - 1) * 7 + (week.days.firstIndex { $0.id == day.id } ?? 0)
+        return candidates[dayIndex % candidates.count]
     }
 }
 
-/// Floating tab bar. Today and Plan switch the main screen; Coach and Progress open their own screens.
-struct TrainingTabBar: View {
-    @Binding var selection: TrainingTab
-    let coach: () -> Void
-    let progress: () -> Void
+/// Compact 6 × 7 grid of the whole block. Tapping a row jumps to that week.
+private struct PlanOverview: View {
+    let board: TrainingPlanBoard
+    let shownWeek: Int
+    let select: (Int) -> Void
     var body: some View {
-        HStack(spacing: 4) {
-            item("Today", symbol: "house", selected: selection == .today) { selection = .today }
-            item("Plan", symbol: "calendar", selected: selection == .plan) { selection = .plan }
-            item("Coach", symbol: "bubble.left", selected: false, action: coach)
-            item("Progress", symbol: "chart.bar", selected: false, action: progress)
-        }
-        .padding(6)
-        .background(TrainingTheme.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(TrainingTheme.border))
-        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
-        .frame(maxWidth: 640).frame(maxWidth: .infinity)
-        .background(TrainingTheme.background)
-    }
-    private func item(_ title: String, symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                Image(systemName: symbol).font(.body.weight(.semibold))
-                Text(title).font(.caption2.weight(.semibold))
+        VStack(spacing: 6) {
+            ForEach(Array(board.weeks.enumerated()), id: \.element.id) { index, week in
+                Button { select(index) } label: {
+                    HStack(spacing: 5) {
+                        Text("W\(week.id)").font(.caption2.weight(.heavy))
+                            .foregroundStyle(week.id == shownWeek ? TrainingTheme.accent : TrainingTheme.secondary)
+                            .frame(width: 26, alignment: .leading)
+                        ForEach(week.days) { day in cell(day) }
+                    }
+                    .padding(.vertical, 3).padding(.horizontal, 6)
+                    .background(week.id == shownWeek ? TrainingTheme.accentSoft : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Week \(week.id): \(week.doneCount) of \(week.plannedCount) sessions done")
+                .accessibilityAddTraits(week.id == shownWeek ? .isSelected : [])
             }
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .foregroundStyle(selected ? TrainingTheme.primary : TrainingTheme.secondary)
-            .background(selected ? TrainingTheme.border : Color.clear, in: Capsule())
+        }
+        .trainingPanel(padding: 12)
+    }
+    @ViewBuilder private func cell(_ day: PlanDay) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+        ZStack {
+            if let done = day.done {
+                shape.fill(done.fill)
+                Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(TrainingTheme.onAccent)
+            } else if let planned = day.planned {
+                shape.fill(planned.fill.opacity(0.28)).overlay(shape.strokeBorder(planned.fill, lineWidth: 1.2))
+            } else {
+                shape.fill(TrainingTheme.inset)
+            }
+            if day.isToday { shape.strokeBorder(TrainingTheme.primary, lineWidth: 2) }
+        }
+        .frame(maxWidth: .infinity).frame(height: 18)
+    }
+}
+
+private struct PlanDayButton: View {
+    let day: PlanDay
+    let selected: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Text(day.id, format: .dateTime.weekday(.narrow)).font(.caption2.weight(.bold))
+                    .foregroundStyle(selected ? TrainingTheme.onAccent : TrainingTheme.secondary)
+                Text(day.id, format: .dateTime.day()).font(.trainingNumber(20, relativeTo: .headline))
+                    .foregroundStyle(selected ? TrainingTheme.onAccent : TrainingTheme.primary)
+                indicator
+            }
+            .frame(maxWidth: .infinity, minHeight: 76)
+            .background {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(selected ? AnyShapeStyle(TrainingTheme.actionGradient) : AnyShapeStyle(TrainingTheme.inset))
+            }
+            .overlay {
+                if day.isToday && !selected {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(TrainingTheme.accent, lineWidth: 1.5)
+                }
+            }
         }
         .buttonStyle(TrainingCardButtonStyle())
+        .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+    @ViewBuilder private var indicator: some View {
+        if day.done != nil {
+            Image(systemName: "checkmark.circle.fill").font(.caption)
+                .foregroundStyle(selected ? TrainingTheme.onAccent : TrainingTheme.success)
+        } else if let planned = day.planned {
+            Circle().fill(selected ? TrainingTheme.onAccent : planned.fill).frame(width: 8, height: 8).padding(2)
+        } else {
+            Circle().fill(Color.clear).frame(width: 8, height: 8).padding(2)
+        }
+    }
+    private var accessibilityText: String {
+        var text = day.id.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
+        if day.isToday { text += ", today" }
+        if let done = day.done { text += ", \(done.title) session done" }
+        else if let planned = day.planned { text += ", \(planned.title) planned" }
+        else { text += ", rest day" }
+        return text
+    }
+}
+
+/// Selected day: what's planned, the suggested session and its actions.
+private struct PlanDayDetail: View {
+    let day: PlanDay
+    let workout: WorkoutDefinition?
+    let repository: TrainingRepository
+    let engine: WorkoutSessionEngine
+    let actions: ShellActions
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                SymbolTile(symbol: symbol, tone: day.done != nil ? .success : (day.planned == nil ? .neutral : .gold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(day.id, format: .dateTime.weekday(.wide).month(.wide).day())
+                        .font(.caption.weight(.bold)).textCase(.uppercase).tracking(1)
+                        .foregroundStyle(TrainingTheme.secondary)
+                    Text(headline).font(.title3.weight(.bold))
+                }
+            }
+            if let done = day.done {
+                Label("\(done.title) session saved. Nice work.", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(TrainingTheme.success)
+                if let record = repository.sessions.first(where: { Calendar.current.isDate($0.startedAt, inSameDayAs: day.id) && $0.qualifiesForProgress }) {
+                    Button { actions.open(.session(record)) } label: { SessionHistoryRow(record: record) }
+                        .buttonStyle(.plain)
+                }
+            } else if let workout, day.planned != nil {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(workout.title).font(.trainingDisplay(.title2)).textCase(.uppercase).tracking(-0.4)
+                    HStack(spacing: 14) {
+                        Label("~\(workout.estimatedMinutes) min", systemImage: "clock")
+                        Label("\(workout.rounds) \(workout.rounds == 1 ? "round" : "rounds")", systemImage: "repeat")
+                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(TrainingTheme.secondary)
+                    StationMixChips(workout: workout)
+                    Text(workout.purpose).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button { actions.startWorkout(workout.id) } label: {
+                    Label(startTitle(workout), systemImage: engine.active == nil ? "play.fill" : "arrow.clockwise")
+                }
+                .buttonStyle(TrainingButtonStyle(.primary, height: 58))
+                .accessibilityHint(engine.active == nil ? "Selects this session and starts it now." : "You have a session in progress. Opens it.")
+                HStack(spacing: 10) {
+                    Button { actions.open(.choose) } label: { Label("Swap", systemImage: "arrow.left.arrow.right") }
+                        .buttonStyle(TrainingButtonStyle(.secondary, height: 48))
+                    Button { actions.open(.adjust(workout)) } label: { Label("Adjust", systemImage: "slider.horizontal.3") }
+                        .buttonStyle(TrainingButtonStyle(.secondary, height: 48))
+                }
+            } else {
+                Text("Rest day. Walk, stretch, sleep well. Recovery is where the training lands.")
+                    .font(.body).foregroundStyle(TrainingTheme.secondary)
+                Button { actions.open(.choose) } label: { Label("Train anyway", systemImage: "rectangle.stack") }
+                    .buttonStyle(TrainingButtonStyle(.secondary, height: 48))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .trainingPanel()
+    }
+    private var symbol: String {
+        if day.done != nil { return "checkmark.seal.fill" }
+        return day.planned?.symbol ?? "moon.zzz.fill"
+    }
+    private var headline: String {
+        if let done = day.done { return "\(done.title) · done" }
+        if let planned = day.planned { return "\(planned.title) day" }
+        return "Rest day"
+    }
+    private func startTitle(_ workout: WorkoutDefinition) -> String {
+        if engine.active != nil { return "Resume current session" }
+        return day.isToday ? "Start this session" : "Start it now"
     }
 }

@@ -5,7 +5,7 @@ struct CoachEmblem: View {
         ZStack {
             Circle().fill(TrainingTheme.actionGradient)
             Image(systemName: "bubble.left.and.text.bubble.right.fill")
-                .font(.title2).foregroundStyle(.white)
+                .font(.title2).foregroundStyle(TrainingTheme.onAccent)
         }.frame(width: 58, height: 58).accessibilityHidden(true)
     }
 }
@@ -15,8 +15,8 @@ struct CoachTodayCard: View {
     var body: some View {
         Button(action: open) {
             VStack(alignment: .leading, spacing: 15) {
-                HStack { CoachEmblem(); Spacer(); StatusPill(text: "AI COACH") }
-                Text("Meet your Coach").font(.title2.bold())
+                HStack { CoachEmblem(); Spacer(); StatusPill(text: "AI Coach", symbol: "sparkles", tone: .neutral) }
+                Text("Meet your Coach").trainingTitle(.title)
                 Text("A little clarity. A better session.").font(.headline).foregroundStyle(TrainingTheme.accent)
                 Text("Movement cues, manageable adjustments and room for recovery.")
                     .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
@@ -26,23 +26,23 @@ struct CoachTodayCard: View {
                     Image(systemName: "arrow.up.right")
                 }.font(.subheadline.weight(.semibold))
             }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .background { TrainingAurora() }
-                .clipShape(RoundedRectangle(cornerRadius: 24))
-                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(TrainingTheme.border))
+                .background { TrainingGlow() }
+                .clipShape(RoundedRectangle(cornerRadius: TrainingLayout.heroRadius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: TrainingLayout.heroRadius, style: .continuous).strokeBorder(TrainingTheme.border))
         }.buttonStyle(TrainingCardButtonStyle()).accessibilityElement(children: .combine)
     }
 }
 struct CoachIntroduction: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
-            HStack { CoachEmblem(); Spacer(); StatusPill(text: "AI · NOT A HUMAN TRAINER") }
+            HStack { CoachEmblem(); Spacer(); StatusPill(text: "AI · not a human trainer", tone: .neutral) }
             Text("Meet your\nCoach.").font(.trainingDisplay()).textCase(.uppercase)
             Text("Questions welcome.\nPressure not included.").font(.title3.weight(.semibold)).foregroundStyle(TrainingTheme.accent)
             Text("Understand a movement, adapt your session, or make space for rest. A training assistant in your corner—not a substitute for professional care.")
                 .font(.body).foregroundStyle(TrainingTheme.secondary)
             Label("20 free replies every month", systemImage: "sparkles").font(.headline)
         }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
-            .background { TrainingAurora() }.clipShape(RoundedRectangle(cornerRadius: 26))
+            .background { TrainingGlow() }.clipShape(RoundedRectangle(cornerRadius: 26))
     }
 }
 struct CoachNotice: View {

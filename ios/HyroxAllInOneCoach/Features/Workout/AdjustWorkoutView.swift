@@ -53,7 +53,7 @@ struct AdjustWorkoutView: View {
     }
     private var introduction: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Eyebrow(text: draft.family.category, color: TrainingTheme.mint)
+            Eyebrow(text: draft.family.category, color: TrainingTheme.accent)
             Text(draft.title).font(.title2.weight(.bold))
             Text("Your session, your pace. Adjust the basics, then fine-tune any movement.")
                 .font(.body).foregroundStyle(TrainingTheme.secondary)
@@ -123,7 +123,7 @@ struct AdjustWorkoutView: View {
                             Text(step.title).font(.body.weight(.medium)).foregroundStyle(TrainingTheme.primary)
                             Text(step.targetText(units: preferences.units)).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                             if step.substitutionFor != nil {
-                                Text("Training alternative").font(.caption).foregroundStyle(TrainingTheme.mint)
+                                Text("Training alternative").font(.caption).foregroundStyle(TrainingTheme.accent)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

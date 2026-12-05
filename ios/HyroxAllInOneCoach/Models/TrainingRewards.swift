@@ -19,10 +19,93 @@ enum TrainingGoal: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
+enum RaceIntent: String, Codable, CaseIterable, Identifiable, Sendable {
+    case booked, soon, someday, trainingOnly
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .booked: "I have a race date"
+        case .soon: "Racing in the next few months"
+        case .someday: "Thinking about a first race"
+        case .trainingOnly: "Training only, no race"
+        }
+    }
+    var detail: String {
+        switch self {
+        case .booked: "Add the date and Today counts down to race day."
+        case .soon: "Build toward race-style sessions without a fixed date."
+        case .someday: "Learn the stations and build the engine first."
+        case .trainingOnly: "Hybrid fitness for its own sake. No countdown."
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .booked: "calendar.badge.clock"
+        case .soon: "flag.checkered"
+        case .someday: "sparkles"
+        case .trainingOnly: "figure.mixed.cardio"
+        }
+    }
+}
+
+enum DivisionPreference: String, Codable, CaseIterable, Identifiable, Sendable {
+    case open, heavy, light
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .open: "Open"
+        case .heavy: "Heavier loads"
+        case .light: "Keep it light"
+        }
+    }
+    var detail: String {
+        switch self {
+        case .open: "Standard race-style loads as your level allows."
+        case .heavy: "You like Pro-style weight on sleds, carries and lunges."
+        case .light: "Lighter loads and more control while you learn."
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .open: "scalemass"
+        case .heavy: "dumbbell.fill"
+        case .light: "feather"
+        }
+    }
+}
+
+enum TrainingConstraint: String, Codable, CaseIterable, Identifiable, Sendable {
+    case knees, lowerBack, shoulders, lowImpact, returning
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .knees: "Knees"
+        case .lowerBack: "Lower back"
+        case .shoulders: "Shoulders"
+        case .lowImpact: "Prefer low impact"
+        case .returning: "Returning after a break"
+        }
+    }
+}
+
 struct TrainingJourney: Codable, Equatable, Sendable {
     var goal: TrainingGoal = .feelFitter
     var weeklyDays = 3
     var rewardsEnabled = true
+    // Added in the Dec 2026 onboarding. Optional so journeys saved by earlier versions still decode.
+    var raceIntent: RaceIntent?
+    var raceDate: Date?
+    var division: DivisionPreference?
+    var constraints: Set<TrainingConstraint>?
+
+    /// Whole days from the start of `now`'s day to race day, when a future race date is set.
+    func daysToRace(now: Date = Date(), calendar: Calendar = .current) -> Int? {
+        guard raceIntent == .booked, let raceDate else { return nil }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
+                                           to: calendar.startOfDay(for: raceDate)).day
+        guard let days, days >= 0 else { return nil }
+        return days
+    }
 }
 
 struct TrainingBadge: Identifiable, Equatable {
