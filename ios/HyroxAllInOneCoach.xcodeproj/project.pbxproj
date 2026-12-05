@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA96028FD30E5EBC6D8D748A /* AppShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47D7C349D118B079019B9D56 /* AppShellView.swift */; };
 		55177CDB1F6B5F89682A5BCA /* StationGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D11239040FD5EF8AAE2530 /* StationGuide.swift */; };
 		5DCC696A05AB6E060C408A45 /* BrandMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16EDA265EB764812C14F8926 /* BrandMark.swift */; };
 		0112592A74BEAC7C98109C3D /* WorkoutPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8AB0E4CA1EFD8E1E53428D /* WorkoutPlayerView.swift */; };
@@ -78,6 +79,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		47D7C349D118B079019B9D56 /* AppShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShellView.swift; sourceTree = "<group>"; };
 		13D11239040FD5EF8AAE2530 /* StationGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationGuide.swift; sourceTree = "<group>"; };
 		16EDA265EB764812C14F8926 /* BrandMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandMark.swift; sourceTree = "<group>"; };
 		030E30B20A47F7F23E0F369B /* DemoSandbag.mp4 */ = {isa = PBXFileReference; includeInIndex = 1; path = DemoSandbag.mp4; sourceTree = "<group>"; };
@@ -161,6 +163,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		23986CEF5C8CA072D6995468 /* Shell */ = {
+			isa = PBXGroup;
+			children = (
+				47D7C349D118B079019B9D56 /* AppShellView.swift */,
+			);
+			path = Shell;
+			sourceTree = "<group>";
+		};
 		017B4A4A3A808C6AB686BB79 /* Rewards */ = {
 			isa = PBXGroup;
 			children = (
@@ -209,6 +219,7 @@
 		385E8A2FB79609CD3421ABA1 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				23986CEF5C8CA072D6995468 /* Shell */,
 				753F3A75F78D48C5CE49B1C8 /* Coach */,
 				6A626F8A78003FFCDE67E031 /* ExerciseGuides */,
 				5DF99E7F30C354A64EE1A49A /* Onboarding */,
@@ -456,6 +467,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA96028FD30E5EBC6D8D748A /* AppShellView.swift in Sources */,
 				55177CDB1F6B5F89682A5BCA /* StationGuide.swift in Sources */,
 				5DCC696A05AB6E060C408A45 /* BrandMark.swift in Sources */,
 				D71C885F16D8F733B0FC2A68 /* AdjustWorkoutView.swift in Sources */,
