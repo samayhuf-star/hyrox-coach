@@ -35,6 +35,14 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.healthcare-fitness</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Hybrid Trainer can use the camera to guide exercise form when you open an exercise demo with pose coaching.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Hybrid Trainer does not record audio unless you enable a future voice feature; microphone access is not required for core training.</string>
+	<key>NSUserNotificationUsageDescription</key>
+	<string>Hybrid Trainer sends optional training reminders and streak nudges you choose in settings.</string>
 	<key>OneSignalAppID</key>
 	<string>6ca84499-126b-422c-9694-197cf8bdde2d</string>
 	<key>LSRequiresIPhoneOS</key>
@@ -65,7 +73,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>UIUserInterfaceStyle</key>
-	<string>Dark</string>
 </dict>
 </plist>

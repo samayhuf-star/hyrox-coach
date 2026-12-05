@@ -232,6 +232,7 @@ struct TrainingTabBar: View {
             .background(selected ? TrainingTheme.border : Color.clear, in: Capsule())
         }
         .buttonStyle(TrainingCardButtonStyle())
+        .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
