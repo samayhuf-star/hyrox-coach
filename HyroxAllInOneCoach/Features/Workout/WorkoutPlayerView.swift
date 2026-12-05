@@ -20,13 +20,13 @@ struct WorkoutPlayerView: View {
             }
             .onDisappear {
                 UIApplication.shared.isIdleTimerDisabled = false
-                WorkoutLiveActivityController.end()
+                Task { await WorkoutLiveActivityController.end() }
             }
             .onChange(of: engine.active?.cursor) { _, _ in
-                if let session = engine.active { WorkoutLiveActivityController.sync(session: session) }
+                if let session = engine.active { Task { await WorkoutLiveActivityController.sync(session: session) } }
             }
             .onChange(of: engine.active?.runningSince) { _, _ in
-                if let session = engine.active { WorkoutLiveActivityController.sync(session: session) }
+                if let session = engine.active { Task { await WorkoutLiveActivityController.sync(session: session) } }
             }
             .onChange(of: summaryID) { _, _ in setIdleTimer(active: true) }
             .onChange(of: scenePhase) { _, phase in setIdleTimer(active: phase == .active) }

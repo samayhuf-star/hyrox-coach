@@ -3,33 +3,29 @@ import Foundation
 
 @MainActor
 enum WorkoutLiveActivityController {
-    private static var activity: Activity<WorkoutActivityAttributes>?
-
     static func start(session: ActiveSession) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        end(dismiss: true)
+        Task { await end(dismiss: true) }
         let attributes = WorkoutActivityAttributes(workoutTitle: session.workout.title)
         let state = contentState(for: session)
         do {
-            activity = try Activity.request(attributes: attributes, content: .init(state: state, staleDate: nil), pushType: nil)
+            _ = try Activity.request(attributes: attributes, content: .init(state: state, staleDate: nil), pushType: nil)
         } catch {
             NSLog("Live Activity start failed: %@", String(describing: error))
         }
     }
 
-    static func sync(session: ActiveSession) {
-        guard let activity else { return }
+    static func sync(session: ActiveSession) async {
         let state = contentState(for: session)
-        Task { @MainActor in
-            await activity.update(.init(state: state, staleDate: nil))
+        let content = ActivityContent(state: state, staleDate: nil)
+        for activity in Activity<WorkoutActivityAttributes>.activities {
+            await activity.update(content)
         }
     }
 
-    static func end(dismiss: Bool = false) {
-        guard let activity else { return }
-        let final = activity.content.state
-        self.activity = nil
-        Task { @MainActor in
+    static func end(dismiss: Bool = false) async {
+        for activity in Activity<WorkoutActivityAttributes>.activities {
+            let final = activity.content.state
             await activity.end(.init(state: final, staleDate: nil), dismissalPolicy: dismiss ? .immediate : .default)
         }
     }
