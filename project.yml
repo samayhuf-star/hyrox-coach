@@ -89,6 +89,8 @@ targets:
     dependencies:
       - target: HyroxAllInOneCoach
     settings:
+      PRODUCT_NAME: DesignScreenshotTests
+      PRODUCT_MODULE_NAME: DesignScreenshotTests
       PRODUCT_BUNDLE_IDENTIFIER: com.superapp.hyroxallinonecoachyzr40.uitests
       GENERATE_INFOPLIST_FILE: YES
       TEST_TARGET_NAME: HyroxAllInOneCoach

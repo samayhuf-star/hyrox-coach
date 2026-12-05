@@ -15,7 +15,8 @@ let package = Package(
             path: "HyroxAllInOneCoach",
             exclude: ["Assets.xcassets", "PrivacyInfo.xcprivacy", "Fonts", "Base.lproj", "Design", "Features", "HybridTrainingApp.swift", "Info.plist",
                       "Services/CoachAPI.swift", "Services/CoachAccount.swift", "Services/CoachStore.swift",
-                      "Services/PlusPurchaseStore.swift", "Services/PushNotifications.swift"],
+                      "Services/PlusPurchaseStore.swift", "Services/PushNotifications.swift",
+                      "Support/ScreenshotLaunchConfig.swift"],
             sources: ["Models", "Services/WorkoutSessionEngine.swift", "Services/TrainingRepository.swift"]
         ),
         .testTarget(name: "LogicTests", dependencies: ["HyroxCore"], path: "LogicTests/Tests"),
