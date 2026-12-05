@@ -131,7 +131,7 @@ struct PlusPaywallView: View {
     private var membership: some View {
         VStack(alignment: .leading, spacing: 14) {
             Label("Hybrid Plus is active", systemImage: "checkmark.seal.fill").font(.title3.weight(.semibold))
-            Text("Your builder and progress insights are unlocked. Thank you for supporting Hybrid Training.").font(.body)
+            Text("Your builder and progress insights are unlocked. Thank you for supporting Hybrid Trainer.").font(.body)
             if let date = store.expiration {
                 Text("\(store.willRenew ? "Renews" : "Access until") \(date.formatted(date: .abbreviated, time: .omitted))").font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                 Button("Manage subscription") { showingManagement = true }.frame(minHeight: 44)

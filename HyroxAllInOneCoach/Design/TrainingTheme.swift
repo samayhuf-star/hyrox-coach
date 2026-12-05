@@ -2,14 +2,14 @@ import SwiftUI
 import UIKit
 
 enum TrainingTheme {
-    static let background = adaptive(0xF4F5F8, dark: 0x0B0C10)
-    static let surface = adaptive(0xFFFFFF, dark: 0x16181F)
-    static let surfaceElevated = adaptive(0xFFFFFF, dark: 0x1E2129)
-    static let border = adaptive(0xE2E6EE, dark: 0x2C3038)
-    static let primary = adaptive(0x10131A, dark: 0xF4F5F7)
-    static let secondary = adaptive(0x5C6472, dark: 0xA2A9B4)
-    static let accent = adaptive(0x6D5CFF, dark: 0x9B8CFF)
-    static let mint = adaptive(0x2DB89E, dark: 0x5EEAD4)
+    static let background = adaptive(0xF6F7FC, dark: 0x0B0B0E)
+    static let surface = adaptive(0xFFFFFF, dark: 0x17171C)
+    static let surfaceElevated = adaptive(0xFFFFFF, dark: 0x1F1F26)
+    static let border = adaptive(0xE4E6EE, dark: 0x2B2B33)
+    static let primary = adaptive(0x101018, dark: 0xF4F4F6)
+    static let secondary = adaptive(0x5A5A68, dark: 0xA7A7B3)
+    static let accent = adaptive(0x735EFF, dark: 0x8B7BFF)
+    static let mint = adaptive(0x2DB8A0, dark: 0x5EEAD4)
     static let onAccent = adaptive(0xFFFFFF, dark: 0x0B0C10)
     static let blue = adaptive(0x1C7BB8, dark: 0x75CFFF)
     static let lavender = adaptive(0x8B7BFF, dark: 0xB8AEFF)
