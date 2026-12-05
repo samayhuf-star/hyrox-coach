@@ -4,8 +4,10 @@ name: Design screenshots
 # Does not submit to TestFlight or change release builds.
 
 on:
+  workflow_dispatch:
   push:
     branches:
+      - main
       - cursor/design-screenshots
       - cursor/design-screenshots-8bd2
       - cursor/repz-inspired-redesign-8bd2
