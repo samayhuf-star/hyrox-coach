@@ -92,9 +92,12 @@ targets:
     deploymentTarget: '17.0'
     settings:
       base:
+        PRODUCT_NAME: TrainingWidgets
+        PRODUCT_MODULE_NAME: TrainingWidgets
         PRODUCT_BUNDLE_IDENTIFIER: com.superapp.hyroxallinonecoachyzr40.widgets
         CODE_SIGN_ENTITLEMENTS: TrainingWidgets/TrainingWidgets.entitlements
         INFOPLIST_FILE: TrainingWidgets/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
     sources:
       - path: TrainingWidgets
       - path: HybridTrainingShared
