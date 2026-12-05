@@ -2,7 +2,7 @@
 
 | Suite | What it covers | Command |
 |---|---|---|
-| Workout logic (33 tests) | Plan builder, session timer, pause/undo/skip, auto-pause, storage and recovery, rewards, insights, race workouts | `swift test` (Linux, Swift 6) |
+| Workout logic (39 tests) | Plan builder, session timer, pause/undo/skip, auto-pause, storage and recovery, rewards, insights, race workouts, redesign models (journey decode, race countdown, station library, streak) | `swift test` (Linux, Swift 6) |
 | AI Coach function (32 tests) | Sign-in checks, input validation, credit reserve/refund, purchase sync incl. sandbox switch, Coach reference notes | `deno run --allow-env --allow-read cloud/tests/coach_test.ts` |
 
 `Package.swift` exists only for the logic tests. It compiles `Models/` and two service files with
