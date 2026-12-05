@@ -50,14 +50,14 @@ struct TrainingBlueprintCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                Eyebrow(text: "Your training blueprint", color: TrainingTheme.mint)
+                Eyebrow(text: "Your training blueprint", color: TrainingTheme.accent)
                 Spacer()
-                Image(systemName: "checkmark.seal.fill").foregroundStyle(TrainingTheme.mint).accessibilityHidden(true)
+                Image(systemName: "checkmark.seal.fill").foregroundStyle(TrainingTheme.accent).accessibilityHidden(true)
             }
             Text(journey.goal.title).font(.title2.weight(.bold))
             metrics
             HStack(spacing: 12) {
-                Image(systemName: "calendar").foregroundStyle(TrainingTheme.mint).accessibilityHidden(true)
+                Image(systemName: "calendar").foregroundStyle(TrainingTheme.accent).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(journey.weeklyDays) days. Room to recover.").font(.headline)
                     Text("A flexible aim, never a streak to protect.").font(.subheadline).foregroundStyle(TrainingTheme.secondary)

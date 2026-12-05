@@ -8,7 +8,9 @@ on:
     branches:
       - cursor/design-screenshots
       - cursor/design-screenshots-8bd2
+      - cursor/repz-inspired-redesign-8bd2
       - 'cursor/design-screenshots/**'
+      - 'cursor/repz-inspired-redesign/**'
 
 concurrency:
   group: design-screenshots-${{ github.ref }}

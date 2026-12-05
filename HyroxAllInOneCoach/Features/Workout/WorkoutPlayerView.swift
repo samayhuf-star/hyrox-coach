@@ -128,7 +128,7 @@ struct WorkoutPlayerView: View {
             }
             Text(current.step.title).font(.trainingDisplay()).textCase(.uppercase).tracking(-1).fixedSize(horizontal: false, vertical: true)
             Text(current.step.targetText(units: repository.preferences.units)).font(.title2.weight(.semibold))
-                .foregroundStyle(TrainingTheme.mint)
+                .foregroundStyle(TrainingTheme.accent)
             if let original = current.step.substitutionFor {
                 Text("Training alternative to \(original.lowercased()), not an official race movement.")
                     .font(.subheadline).foregroundStyle(TrainingTheme.secondary)

@@ -2,25 +2,26 @@ import SwiftUI
 import UIKit
 
 enum TrainingTheme {
-    static let background = adaptive(0xF6F7FC, dark: 0x0B0B0E)
-    static let surface = adaptive(0xFFFFFF, dark: 0x17171C)
-    static let surfaceElevated = adaptive(0xFFFFFF, dark: 0x1F1F26)
-    static let border = adaptive(0xE4E6EE, dark: 0x2B2B33)
-    static let primary = adaptive(0x101018, dark: 0xF4F4F6)
-    static let secondary = adaptive(0x5A5A68, dark: 0xA7A7B3)
-    static let accent = adaptive(0x735EFF, dark: 0x8B7BFF)
-    static let mint = adaptive(0x2DB8A0, dark: 0x5EEAD4)
-    static let onAccent = adaptive(0xFFFFFF, dark: 0x0B0C10)
-    static let blue = adaptive(0x1C7BB8, dark: 0x75CFFF)
-    static let lavender = adaptive(0x8B7BFF, dark: 0xB8AEFF)
-    static let inset = adaptive(0xEEF1F6, dark: 0x12151C)
-    static let accentSoft = adaptive(0xEEEAFF, dark: 0x252238)
-    static let heroBase = adaptive(0xECE9FF, dark: 0x181B24)
-    static let glowViolet = adaptive(0xD8D0FF, dark: 0x32285C)
-    static let glowBlue = adaptive(0xC6E8FF, dark: 0x1A3D52)
-    static let shadow = adaptive(0x1A2840, dark: 0x000000)
+    // Repz-inspired athletic palette: true black dark mode, signal yellow accent.
+    static let background = adaptive(0xF2F2F7, dark: 0x000000)
+    static let surface = adaptive(0xFFFFFF, dark: 0x1C1C1E)
+    static let surfaceElevated = adaptive(0xFFFFFF, dark: 0x2C2C2E)
+    static let border = adaptive(0xD1D1D6, dark: 0x3A3A3C)
+    static let primary = adaptive(0x000000, dark: 0xFFFFFF)
+    static let secondary = adaptive(0x636366, dark: 0xA1A1A6)
+    static let accent = adaptive(0xD4AF00, dark: 0xF5D000)
+    static let mint = adaptive(0x248A7A, dark: 0x3DDC97)
+    static let onAccent = adaptive(0x000000, dark: 0x000000)
+    static let blue = adaptive(0x0A84FF, dark: 0x64D2FF)
+    static let lavender = adaptive(0xC7C7CC, dark: 0x48484A)
+    static let inset = adaptive(0xE5E5EA, dark: 0x1C1C1E)
+    static let accentSoft = adaptive(0xFFF9D6, dark: 0x2A2600)
+    static let heroBase = adaptive(0x1C1C1E, dark: 0x000000)
+    static let glowViolet = adaptive(0xF5D000, dark: 0xF5D000)
+    static let glowBlue = adaptive(0x3A3A3C, dark: 0x1C1C1E)
+    static let shadow = adaptive(0x000000, dark: 0x000000)
     static let actionGradient = LinearGradient(
-        colors: [Color(hex: 0x7A6CFF), Color(hex: 0x5B4BD6)],
+        colors: [Color(hex: 0xF5D000), Color(hex: 0xE5B800)],
         startPoint: .topLeading, endPoint: .bottomTrailing)
 
     private static func adaptive(_ light: UInt32, dark: UInt32) -> Color {
@@ -78,10 +79,9 @@ private extension Color {
 extension View {
     func trainingPanel(padding: CGFloat = 20) -> some View {
         self.padding(padding)
-            .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(TrainingTheme.border.opacity(0.9), lineWidth: 1))
-            .shadow(color: TrainingTheme.shadow.opacity(0.06), radius: 18, x: 0, y: 8)
+            .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(TrainingTheme.border.opacity(0.85), lineWidth: 1))
     }
 
     func trainingScreen() -> some View {
@@ -113,7 +113,7 @@ struct TrainingButtonStyle: ButtonStyle {
                 Capsule(style: .continuous)
                     .strokeBorder(prominent ? Color.white.opacity(0.15) : TrainingTheme.border, lineWidth: 1)
             )
-            .shadow(color: prominent ? TrainingTheme.accent.opacity(0.25) : .clear, radius: 14, y: 6)
+            .shadow(color: prominent ? TrainingTheme.shadow.opacity(0.2) : .clear, radius: 8, y: 4)
             .opacity(configuration.isPressed ? 0.88 : 1)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
             .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.72), value: configuration.isPressed)
@@ -143,8 +143,8 @@ struct StatusPill: View {
         .font(.caption.weight(.semibold))
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .foregroundStyle(TrainingTheme.mint)
-        .background(TrainingTheme.mint.opacity(0.12), in: Capsule())
+        .foregroundStyle(TrainingTheme.accent)
+        .background(TrainingTheme.accentSoft, in: Capsule())
         .accessibilityElement(children: .combine)
     }
 }
@@ -153,12 +153,19 @@ struct SectionHeading: View {
     let title: String
     var subtitle: String?
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.title3.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
-            if let subtitle {
-                Text(subtitle).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+        HStack(alignment: .top, spacing: 10) {
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(TrainingTheme.accent)
+                .frame(width: 4)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.title3.weight(.bold))
+                    .textCase(.uppercase)
+                    .accessibilityAddTraits(.isHeader)
+                if let subtitle {
+                    Text(subtitle).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -191,18 +198,18 @@ struct ChoiceRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.title2).foregroundStyle(selected ? TrainingTheme.mint : TrainingTheme.secondary)
+                    .font(.title2).foregroundStyle(selected ? TrainingTheme.accent : TrainingTheme.secondary)
             }
             .padding(.vertical, 12)
             .padding(.horizontal, 16)
             .frame(minHeight: 56)
             .background(
-                selected ? TrainingTheme.mint.opacity(0.08) : TrainingTheme.surface,
+                selected ? TrainingTheme.accentSoft : TrainingTheme.surface,
                 in: RoundedRectangle(cornerRadius: 16, style: .continuous)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(selected ? TrainingTheme.mint.opacity(0.45) : TrainingTheme.border)
+                    .strokeBorder(selected ? TrainingTheme.accent.opacity(0.55) : TrainingTheme.border)
             )
         }
         .buttonStyle(TrainingCardButtonStyle())
