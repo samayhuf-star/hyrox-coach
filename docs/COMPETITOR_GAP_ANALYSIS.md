@@ -28,8 +28,7 @@ Inventory from source, tests, and `docs/APP_STORE_SUBMISSION.md`. **Stubbed / pl
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| **Exercise demos** | **Partial** | Bundled **illustration sheets** (`ExercisePoseView` / `ExerciseLoopView`) + text cues — **not** video, **not** live camera pose coaching. |
-| **“AI pose demos” label** | **Placeholder / misleading** | `ExerciseGuidesTodayCard` copy says “AI pose demos”; **no** camera/ML pose pipeline in repo. `NSCameraUsageDescription` exists in Info.plist but **no** `AVCapture` usage found — camera path not implemented. |
+| **Exercise demos** | **Partial** | Bundled **illustration sheets** (`ExercisePoseView` / `ExerciseLoopView`) + text cues — **not** video. |
 
 ### Progress & motivation
 

@@ -18,7 +18,7 @@ enum PersonalRecords {
         var stationMap: [String: (row: PersonalRecordRow, sort: Double)] = [:]
         for session in qualifying {
             for result in session.results where result.status == .completed {
-                guard let step = session.workout.expandedSteps.first(where: { $0.step.id == result.stepID })?.step,
+                guard let step = session.workout.expandedSteps.first(where: { $0.step.id == result.id })?.step,
                       step.exerciseID != "rest",
                       let station = HyroxStation.raceOrder.first(where: { $0.exerciseID == step.exerciseID }),
                       let metric = metricValue(step: step, result: result, units: units) else { continue }
