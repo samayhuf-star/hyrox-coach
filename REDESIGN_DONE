@@ -1,0 +1,59 @@
+# REDESIGN_DONE — Hybrid Trainer, Dec 2026 redesign
+
+Branch: `redesign/2026-12-modern` (pushed to origin)
+PR target: `aso/metadata-2026-11-27` (not main). The branch is based on it, so the PR contains only the redesign commits.
+
+## PR URL — BLOCKER
+The PR could not be opened from this VM. `gh` has no GitHub token, and git uses an SSH deploy key, which can push but cannot call the API.
+Open it in one click (the title and description are ready in the "PR description" section below):
+
+  https://github.com/samayhuf-star/hyrox-coach/compare/aso/metadata-2026-11-27...redesign/2026-12-modern?expand=1
+
+Or, on a machine with gh signed in:
+
+  gh pr create --base aso/metadata-2026-11-27 --head redesign/2026-12-modern
+
+## What changed
+- **Theme** (`Design/`)
+  - Colours from the icon: #0A0A0C / #121214 backgrounds, #16161A cards, a #F5C044→#FF8A00 gold gradient, lime #C6F135 for done, and a cool tint for rest. Light mode uses a darker gold so text meets WCAG AA.
+  - Barlow Condensed display type, tabular digits on the clock, 22pt card radius, 20pt gutters, short springs that respect Reduce Motion.
+- **Mark:** `BrandMark` draws the icon's gold 8. The launch screen shows the same mark on black. The App Icon is unchanged because it already matches.
+- **Tabs:** Today, Plan, Stations, Progress, Profile in a floating tab bar. The workout player stays a full-screen cover, with a bar to return to an active session.
+- **Onboarding:** 10 real questions: level, goal, race intent and date, days, time, equipment, units, division, constraints, reminders. Reminders only ask for notification permission after the user says yes. The full-screen paywall follows.
+- **Paywall:** all four plans. Prices come from the store when it returns them; otherwise the guide prices $2.99 / $5.99 / $29.99 / $39.99 are shown. The headline leads with the trial where the store offers one. Legal copy and Restore are kept, with no fake discounts.
+- **Today:** next-session card, week rings with streak, up-next plan peek, shortcut cards and the Coach card.
+- **Plan:** six-week pager, colour-coded days, day detail with start, swap and adjust.
+- **Workout player:**
+  - Huge tabular clock or target, and the station name in large type.
+  - Distinct styles for work, rest (cool) and paused (neutral); the next-up panel is always visible.
+  - 72pt primary control and 64pt Skip/Undo/Pause tiles. The demo sits below the clock and never covers it.
+- **Summary:** recap card with time, steps and XP, which can be shared as an image through ShareLink.
+- **Stations:** the run plus all 8 stations. Each page has the demo, cues, focus, pacing, race format, equipment, substitutions and the workouts that train it (with Start).
+- **Progress:** rings, six-week block chart, run/strength/race mix, streak, XP level, badges and history. Insights stay behind Plus.
+- **Profile:** setup summary, Plus status, Restore, Coach, units, cues, appearance, reminders, plan links, privacy, terms and the data/Health disclaimer. Settings save immediately.
+- **Models:** new optional `TrainingJourney` fields (old saves still decode), `StationGuide`, and the `TrainingStreak` helpers.
+
+
+## How to review
+1. Check out `redesign/2026-12-modern` and open `ios/HyroxAllInOneCoach.xcodeproj` in Xcode. Build the `HyroxAllInOneCoach` scheme for a simulator only; do not archive.
+2. Delete the app for a fresh install. Then walk through: launch → 10 questions → paywall → Today → Plan → Stations → start a workout (work, timed, rest and paused states) → summary and Share → Progress → Profile.
+3. Toggle Light appearance in Profile and check contrast. Turn on Reduce Motion and the largest Dynamic Type size.
+4. Commit by commit: theme → tabs → onboarding/paywall → Today/Plan → player → stations → progress/profile → sweep → docs → Swift 6 fix.
+
+## Typecheck / test results
+- `swift test` (Swift 6.0.3, Linux): **39/39 passed**, 0 failures. Six tests are new: old-journey decode, round trip, race countdown, station library coverage, stations found in workouts, streak.
+- `swiftc -parse` passes on every Swift file in the app.
+- An independent review agent checked every changed view against the real declarations. It found and fixed one Swift 6 error: Sendable key paths in the Profile settings binding. It reported no other definite errors.
+- **The iOS app target was NOT compiled.** Ubuntu has no Xcode or iOS SDK, so build it in Xcode before merging. Expected leftover: one harmless "no async operations in await" warning at WorkoutSummaryView `.task`.
+- No EAS, eas build/submit, xcodebuild archive, TestFlight or App Store action was run.
+
+## Screenshots
+Not captured: this VM has no iOS Simulator or Mac, and no EAS simulator build was started.
+`screenshots-redesign/README.md` lists the 22 screens to capture on a Mac, with steps and checks.
+
+## App Icon
+Kept unchanged: it already matches the gold/black palette. The in-app `BrandMark` and the launch screen use the icon's 8 geometry and colours.
+
+## Blockers
+1. The PR has not been opened: there is no GitHub API token on this VM (see above). Everything else is done and pushed.
+2. The iOS target can't be compiled on Linux, so it still needs an Xcode build to confirm it compiles.
