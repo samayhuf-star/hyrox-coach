@@ -3,9 +3,9 @@ import SwiftUI
 struct CoachEmblem: View {
     var body: some View {
         ZStack {
-            Circle().fill(TrainingTheme.actionGradient)
+            Circle().fill(TrainingTheme.accent)
             Image(systemName: "bubble.left.and.text.bubble.right.fill")
-                .font(.title2).foregroundStyle(.white)
+                .font(.title2).foregroundStyle(TrainingTheme.onAccent)
         }.frame(width: 58, height: 58).accessibilityHidden(true)
     }
 }
@@ -26,9 +26,11 @@ struct CoachTodayCard: View {
                     Image(systemName: "arrow.up.right")
                 }.font(.subheadline.weight(.semibold))
             }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .background { TrainingAurora() }
-                .clipShape(RoundedRectangle(cornerRadius: 24))
-                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(TrainingTheme.border))
+                .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: 16))
+                .overlay(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 2).fill(TrainingTheme.accent).frame(width: 4).padding(.vertical, 14)
+                }
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(TrainingTheme.border))
         }.buttonStyle(TrainingCardButtonStyle()).accessibilityElement(children: .combine)
     }
 }
@@ -42,7 +44,8 @@ struct CoachIntroduction: View {
                 .font(.body).foregroundStyle(TrainingTheme.secondary)
             Label("20 free replies every month", systemImage: "sparkles").font(.headline)
         }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
-            .background { TrainingAurora() }.clipShape(RoundedRectangle(cornerRadius: 26))
+            .background(TrainingTheme.surfaceElevated, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(TrainingTheme.border))
     }
 }
 struct CoachNotice: View {

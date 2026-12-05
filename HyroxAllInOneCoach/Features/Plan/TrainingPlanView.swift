@@ -215,7 +215,7 @@ struct TrainingTabBar: View {
             item("Progress", symbol: "chart.bar", selected: false, action: progress)
         }
         .padding(6)
-        .background(TrainingTheme.surface, in: Capsule())
+        .background(TrainingTheme.surfaceElevated, in: Capsule())
         .overlay(Capsule().strokeBorder(TrainingTheme.border))
         .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
         .frame(maxWidth: 640).frame(maxWidth: .infinity)
@@ -228,8 +228,8 @@ struct TrainingTabBar: View {
                 Text(title).font(.caption2.weight(.semibold))
             }
             .frame(maxWidth: .infinity, minHeight: 52)
-            .foregroundStyle(selected ? TrainingTheme.primary : TrainingTheme.secondary)
-            .background(selected ? TrainingTheme.border : Color.clear, in: Capsule())
+            .foregroundStyle(selected ? TrainingTheme.onAccent : TrainingTheme.secondary)
+            .background(selected ? TrainingTheme.accent : Color.clear, in: Capsule())
         }
         .buttonStyle(TrainingCardButtonStyle())
         .accessibilityLabel(title)

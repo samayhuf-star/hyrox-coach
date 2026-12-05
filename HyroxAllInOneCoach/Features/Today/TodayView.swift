@@ -10,7 +10,7 @@ struct TodayView: View {
     @State private var showingWorkout = false
     @State private var sessionsBeforePlayer: [SessionRecord] = []
     @State private var confirmStartFresh = false
-    @State private var tab: TrainingTab = .today
+    @State private var tab: TrainingTab = ScreenshotLaunchConfig.openPlanTab ? .plan : .today
 
     var body: some View {
         NavigationStack {
@@ -48,6 +48,11 @@ struct TodayView: View {
             guard !pickedOnEntry else { return }
             pickedOnEntry = true
             _ = repository.shuffleWorkout()
+            if ScreenshotLaunchConfig.openCoach { sheet = .coach }
+            if ScreenshotLaunchConfig.openWorkoutPlayer, let workout = repository.selectedWorkout {
+                if engine.active == nil { _ = engine.start(workout) }
+                showingWorkout = true
+            }
         }
         .onChange(of: scenePhase) { previous, current in
             guard previous == .background, current == .active,
@@ -99,15 +104,15 @@ struct TodayView: View {
             HStack(alignment: .bottom, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Date(), format: .dateTime.weekday(.wide).month(.abbreviated).day())
-                        .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(TrainingTheme.accent)
                     Text("Today, your way.").font(.trainingDisplay()).textCase(.uppercase).tracking(-1.2)
                         .accessibilityAddTraits(.isHeader)
                 }
                 Spacer(minLength: 0)
                 Button { sheet = .plus } label: {
-                    Image(systemName: "sparkles").font(.title3).foregroundStyle(TrainingTheme.mint)
+                    Image(systemName: "sparkles").font(.title3).foregroundStyle(TrainingTheme.onAccent)
                         .frame(width: 44, height: 44)
-                        .background(TrainingTheme.mint.opacity(0.1), in: Circle())
+                        .background(TrainingTheme.accent, in: Circle())
                 }
                 .buttonStyle(TrainingCardButtonStyle())
                 .accessibilityLabel(plus.isPlus ? "Manage Hybrid Plus" : "Discover Hybrid Plus")
