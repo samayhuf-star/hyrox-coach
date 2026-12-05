@@ -35,7 +35,7 @@ struct CustomWorkoutBuilderView: View {
                         .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                     SafetyNote()
                 }.listRowBackground(TrainingTheme.surface)
-                if let message = validation ?? repository.storageError { Section { Text(message).foregroundStyle(TrainingTheme.mint) } }
+                if let message = validation ?? repository.storageError { Section { Text(message).foregroundStyle(TrainingTheme.danger) } }
             }
             .scrollContentBackground(.hidden)
             .navigationTitle("Workout builder").navigationBarTitleDisplayMode(.inline)
@@ -53,7 +53,7 @@ struct CustomWorkoutBuilderView: View {
                 HStack(spacing: 18) {
                     Label("~\(draft.estimatedMinutes) min", systemImage: "clock")
                     Label("\(draft.expandedSteps.count) steps", systemImage: "list.bullet")
-                }.font(.subheadline).foregroundStyle(TrainingTheme.mint)
+                }.font(.subheadline).foregroundStyle(TrainingTheme.accent)
                 Text("Start with these editable steps, or make it entirely your own.").font(.subheadline).foregroundStyle(TrainingTheme.secondary)
             }.padding(.vertical, 6)
         }.listRowBackground(TrainingTheme.surface)
@@ -86,7 +86,7 @@ struct CustomWorkoutBuilderView: View {
                             Text(step.title).font(.body.weight(.medium)).foregroundStyle(TrainingTheme.primary)
                             Text(step.targetText(units: repository.preferences.units)).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
                         }.frame(maxWidth: .infinity, alignment: .leading)
-                        Image(systemName: "pencil").foregroundStyle(TrainingTheme.mint)
+                        Image(systemName: "pencil").foregroundStyle(TrainingTheme.accent)
                     }.padding(.vertical, 6)
                 }.buttonStyle(.plain)
             }.onMove { source, target in move(source, to: target, phase: phase) }

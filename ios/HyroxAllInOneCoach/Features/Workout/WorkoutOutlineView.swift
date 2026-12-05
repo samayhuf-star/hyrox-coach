@@ -39,7 +39,7 @@ struct WorkoutOutlineView: View {
     private func block(_ title: String, steps: [WorkoutStep], number: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Text(number).font(.caption.monospaced().weight(.semibold)).foregroundStyle(TrainingTheme.mint)
+                Text(number).font(.caption.monospaced().weight(.semibold)).foregroundStyle(TrainingTheme.accent)
                 Text(title).font(.headline)
             }
             ForEach(steps) { step in

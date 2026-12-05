@@ -30,7 +30,7 @@ struct ActualTargetEditorView: View {
                     Text("These are manually entered results. Logging a value does not finish the step; use Done / Next when you’re ready.")
                 }
                 .listRowBackground(TrainingTheme.surface)
-                if let error { Section { Text(error).foregroundStyle(TrainingTheme.mint) } }
+                if let error { Section { Text(error).foregroundStyle(TrainingTheme.danger) } }
             }
             .scrollContentBackground(.hidden)
             .navigationTitle("What you did")
@@ -105,7 +105,7 @@ struct SplitResultEditorView: View {
                     Text("Leave quantities blank if you didn’t record them. This edits the result, not your workout target. Changing a split does not change the total duration; use Edit details to correct that.")
                 }
                 .listRowBackground(TrainingTheme.surface)
-                if let error { Section { Text(error).foregroundStyle(TrainingTheme.mint) } }
+                if let error { Section { Text(error).foregroundStyle(TrainingTheme.danger) } }
             }
             .scrollContentBackground(.hidden)
             .navigationTitle("Correct a split")
@@ -166,7 +166,7 @@ struct SessionDetailsEditorView: View {
                     Text("Correcting the total duration does not change individual split times. Saved activity stays manual, not an official race result.")
                 }
                 .listRowBackground(TrainingTheme.surface)
-                if let error { Section { Text(error).foregroundStyle(TrainingTheme.mint) } }
+                if let error { Section { Text(error).foregroundStyle(TrainingTheme.danger) } }
             }
             .scrollContentBackground(.hidden)
             .navigationTitle("Session details")

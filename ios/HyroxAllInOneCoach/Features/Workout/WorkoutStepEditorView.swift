@@ -33,7 +33,7 @@ struct WorkoutStepEditorView: View {
                 demoSection
                 targetSection
                 guidanceSection
-                if let message = validationMessage { Section { Text(message).foregroundStyle(TrainingTheme.mint) } }
+                if let message = validationMessage { Section { Text(message).foregroundStyle(TrainingTheme.danger) } }
                 if canDelete {
                     Section { Button("Remove this step", role: .destructive) { confirmDelete = true } }
                 }
@@ -64,7 +64,7 @@ struct WorkoutStepEditorView: View {
             } else { Text("No equipment needed").foregroundStyle(TrainingTheme.secondary) }
             if let original = draft.substitutionFor {
                 Text("Training alternative to \(original.lowercased()). This is not the official race movement.")
-                    .font(.subheadline).foregroundStyle(TrainingTheme.mint)
+                    .font(.subheadline).foregroundStyle(TrainingTheme.accent)
             }
         }
         .listRowBackground(TrainingTheme.surface)

@@ -48,7 +48,7 @@ struct ProgressInsightsView: View {
     }
     private func stat(_ title: String, value: Int) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("\(value)").font(.title2.weight(.semibold)).foregroundStyle(TrainingTheme.mint)
+            Text("\(value)").font(.title2.weight(.semibold)).foregroundStyle(TrainingTheme.accent)
             Text(title).font(.subheadline).foregroundStyle(TrainingTheme.secondary)
         }.accessibilityElement(children: .combine)
     }
@@ -57,7 +57,7 @@ struct ProgressInsightsView: View {
             SectionHeading(title: "Weekly training volume", subtitle: "Logged minutes · weeks start with your calendar")
             Chart(data.weeks) { week in
                 BarMark(x: .value("Week starting", week.date, unit: .weekOfYear), y: .value("Logged minutes", week.minutes))
-                    .foregroundStyle(TrainingTheme.mint.gradient).cornerRadius(5)
+                    .foregroundStyle(TrainingTheme.accent.gradient).cornerRadius(5)
                     .accessibilityLabel(week.date.formatted(date: .abbreviated, time: .omitted))
                     .accessibilityValue("\(Int(week.minutes.rounded())) minutes, \(week.sessions) sessions")
             }
@@ -86,7 +86,7 @@ struct ProgressInsightsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack { Label(item.family.category, systemImage: item.family.symbol); Spacer(); Text("\(item.count)") }
                         .font(.subheadline)
-                    ProgressView(value: Double(item.count), total: Double(max(1, data.records.count))).tint(TrainingTheme.mint)
+                    ProgressView(value: Double(item.count), total: Double(max(1, data.records.count))).tint(TrainingTheme.accent)
                 }.accessibilityElement(children: .combine)
             }
         }.trainingPanel()
@@ -99,7 +99,7 @@ struct ProgressInsightsView: View {
             } else {
                 Chart(data.effortRecords) { record in
                     PointMark(x: .value("Session date", record.startedAt), y: .value("Effort", TrainingInsights.effortValue(record.effort)))
-                        .foregroundStyle(TrainingTheme.mint).symbolSize(55)
+                        .foregroundStyle(TrainingTheme.accent).symbolSize(55)
                         .accessibilityLabel("\(record.workout.title), \(record.startedAt.formatted(date: .abbreviated, time: .omitted))")
                         .accessibilityValue(record.effort?.title ?? "Not rated")
                 }
