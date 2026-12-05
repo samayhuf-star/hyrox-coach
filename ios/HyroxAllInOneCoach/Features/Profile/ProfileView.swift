@@ -20,7 +20,7 @@ struct ProfileView: View {
                 journeyCard
                 membershipCard
                 coachCard
-                group("Workout") {
+                settingsGroup("Workout") {
                     pickerRow(title: "Units", symbol: "ruler", selection: preferenceBinding(\.units)) {
                         ForEach(UnitSystem.allCases) { Text($0.title).tag($0) }
                     }
@@ -31,7 +31,7 @@ struct ProfileView: View {
                 } footer: {
                     "Distance and load convert for display only. Cues play when a step changes while the app is open; there are no background voice cues."
                 }
-                group("App") {
+                settingsGroup("App") {
                     pickerRow(title: "Appearance", symbol: "circle.lefthalf.filled", selection: $appearance) {
                         ForEach(TrainingAppearance.allCases) { Text($0.title).tag($0.rawValue) }
                     }
@@ -45,14 +45,14 @@ struct ProfileView: View {
                         ? "Reminders are optional. Turning them off stops them straight away."
                         : "Dark is the default look. Light mode keeps the same gold accents."
                 }
-                group("Your plan") {
+                settingsGroup("Your plan") {
                     linkRow(title: "Review my setup", symbol: "person.crop.circle.badge.questionmark") { actions.open(.setupReview) }
                     divider
                     linkRow(title: "Weekly rhythm & rewards", symbol: "calendar.badge.clock") { actions.open(.journey) }
                     divider
                     linkRow(title: "Session history", symbol: "clock.arrow.circlepath") { actions.open(.history) }
                 }
-                group("Privacy & legal") {
+                settingsGroup("Privacy & legal") {
                     linkRow(title: "Privacy", symbol: "hand.raised.fill") { actions.open(.privacy) }
                     divider
                     Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) {
@@ -207,15 +207,20 @@ struct ProfileView: View {
 
     private var divider: some View { Divider().overlay(TrainingTheme.border).padding(.leading, 52) }
 
-    private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content, footer: () -> String) -> some View {
+    private func settingsGroup<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        settingsGroup(title, content: content, footer: { nil })
+    }
+    private func settingsGroup<Content: View>(_ title: String, @ViewBuilder content: () -> Content, footer: () -> String?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Eyebrow(text: title).padding(.leading, 4)
             VStack(spacing: 0) { content() }
                 .padding(.horizontal, 14).padding(.vertical, 4)
                 .background(TrainingTheme.surface, in: RoundedRectangle(cornerRadius: TrainingLayout.cardRadius, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: TrainingLayout.cardRadius, style: .continuous).strokeBorder(TrainingTheme.border))
-            Text(footer()).font(.footnote).foregroundStyle(TrainingTheme.secondary).padding(.horizontal, 4)
-                .fixedSize(horizontal: false, vertical: true)
+            if let footer = footer() {
+                Text(footer).font(.footnote).foregroundStyle(TrainingTheme.secondary).padding(.horizontal, 4)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
     private func rowIcon(_ symbol: String) -> some View {
