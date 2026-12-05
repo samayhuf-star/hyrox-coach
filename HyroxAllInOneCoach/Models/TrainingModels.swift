@@ -61,6 +61,8 @@ struct AthletePreferences: Codable, Equatable, Sendable {
     var units: UnitSystem = .metric
     var haptics = true
     var sound = false
+    /// Write completed sessions to Apple Health when authorized.
+    var writeWorkoutsToHealth = false
 }
 
 enum WorkoutFamily: String, Codable, CaseIterable, Identifiable, Sendable {

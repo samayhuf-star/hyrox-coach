@@ -14,8 +14,20 @@ struct WorkoutPlayerView: View {
         content
             .interactiveDismissDisabled()
             .sheet(item: $guide) { ExerciseGuideView(exercise: $0, sessionPaused: true) }
-            .onAppear { setIdleTimer(active: true) }
-            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+            .onAppear {
+                setIdleTimer(active: true)
+                if let session = engine.active { WorkoutLiveActivityController.start(session: session) }
+            }
+            .onDisappear {
+                UIApplication.shared.isIdleTimerDisabled = false
+                WorkoutLiveActivityController.end()
+            }
+            .onChange(of: engine.active?.cursor) { _, _ in
+                if let session = engine.active { WorkoutLiveActivityController.sync(session: session) }
+            }
+            .onChange(of: engine.active?.runningSince) { _, _ in
+                if let session = engine.active { WorkoutLiveActivityController.sync(session: session) }
+            }
             .onChange(of: summaryID) { _, _ in setIdleTimer(active: true) }
             .onChange(of: scenePhase) { _, phase in setIdleTimer(active: phase == .active) }
     }

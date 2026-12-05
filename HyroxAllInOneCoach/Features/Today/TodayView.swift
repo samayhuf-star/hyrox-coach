@@ -53,6 +53,8 @@ struct TodayView: View {
                 if engine.active == nil { _ = engine.start(workout) }
                 showingWorkout = true
             }
+            if ScreenshotLaunchConfig.openPersonalRecords { sheet = .personalRecords }
+            if ScreenshotLaunchConfig.openSharePreview { sheet = .sharePreview }
         }
         .onChange(of: scenePhase) { previous, current in
             guard previous == .background, current == .active,
@@ -62,6 +64,8 @@ struct TodayView: View {
     }
     @ViewBuilder private var todayContent: some View {
         header
+        RaceCountdownCard(journey: repository.state.journey ?? TrainingJourney())
+            .trainingReveal(delay: 0.02)
         storageNotice
         if let workout = repository.selectedWorkout {
             TodayWorkoutCard(workout: workout, active: engine.active, units: repository.preferences.units,
@@ -71,6 +75,13 @@ struct TodayView: View {
             ExerciseGuidesTodayCard(workout: workout) { sheet = .demos }
             TrainingQuickActions(library: { sheet = .choose }, history: { sheet = .history })
                 .trainingReveal(delay: 0.1)
+            Button { sheet = .personalRecords } label: {
+                Label("Personal records", systemImage: "rosette")
+                    .font(.headline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .buttonStyle(TrainingButtonStyle(prominent: false))
+            .trainingReveal(delay: 0.11)
             CoachTodayCard { sheet = .coach }.trainingReveal(delay: 0.12)
             if repository.state.journey?.rewardsEnabled != false {
                 JourneyProgressCard(rewards: TrainingRewards(sessions: repository.sessions),
@@ -191,6 +202,8 @@ struct TodayView: View {
         case .coach: CoachView(repository: repository)
         case .demos: ExerciseGuideLibraryView()
         case .feature(let feature): PlusFeatureView(repository: repository, feature: feature)
+        case .personalRecords: PersonalRecordsView(repository: repository)
+        case .sharePreview: SharePreviewSheet(repository: repository)
         }
     }
     private func startWorkout() {
@@ -212,7 +225,7 @@ struct TodayView: View {
 }
 
 private enum TodaySheet: Identifiable {
-    case adjust(WorkoutDefinition), choose, preferences, session(SessionRecord), history, rewards, receipt(RewardReceipt), plus, coach, demos, feature(PlusFeature)
+    case adjust(WorkoutDefinition), choose, preferences, session(SessionRecord), history, rewards, receipt(RewardReceipt), plus, coach, demos, feature(PlusFeature), personalRecords, sharePreview
     var id: String {
         switch self {
         case .adjust(let workout): "adjust-\(workout.id)"
@@ -226,7 +239,35 @@ private enum TodaySheet: Identifiable {
         case .coach: "coach"
         case .demos: "demos"
         case .feature(let feature): "feature-\(feature.id)"
+        case .personalRecords: "personal-records"
+        case .sharePreview: "share-preview"
         }
+    }
+}
+
+private struct SharePreviewSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let repository: TrainingRepository
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                WorkoutShareCardView(
+                    record: sampleRecord,
+                    journey: repository.state.journey ?? TrainingJourney(),
+                    newPREmblems: ["row"])
+                    .frame(maxWidth: .infinity)
+                    .padding(20)
+            }
+            .background { TrainingBackdrop() }
+            .navigationTitle("Share card")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .trainingScreen()
+        }
+    }
+    private var sampleRecord: SessionRecord {
+        let workout = repository.selectedWorkout ?? repository.workouts[0]
+        return SessionRecord(id: UUID(), workout: workout, startedAt: .now.addingTimeInterval(-1800), endedAt: .now,
+                             durationSeconds: 1680, results: [], endedEarly: false, effort: .challenging, note: "")
     }
 }
 

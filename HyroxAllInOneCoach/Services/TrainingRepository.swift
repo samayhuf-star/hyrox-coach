@@ -109,6 +109,9 @@ final class TrainingRepository {
             try storage.save(snapshot)
             state = snapshot
             storageError = nil
+            #if canImport(WidgetKit)
+            TrainingWidgetPublisher.publish(snapshot: snapshot)
+            #endif
             return true
         } catch {
             storageError = "That change couldn’t be saved. Your previous data is safe. Please try again."
@@ -145,7 +148,8 @@ final class TrainingRepository {
         let missing = WorkoutFamily.starters.filter { !existingIDs.contains($0.rawValue) }
         guard !missing.isEmpty else { return }
         var next = state
-        next.workouts += missing.map { WorkoutFactory.make($0, preferences: state.preferences) }
+        let journey = state.journey ?? TrainingJourney()
+        next.workouts += missing.map { WorkoutFactory.make($0, preferences: state.preferences, journey: journey) }
         next.workoutRotation = nil
         _ = commit(next)
     }
@@ -191,7 +195,7 @@ final class TrainingRepository {
         next.journey = journey
         if rebuildStarters && next.active == nil {
             let custom = next.workouts.filter { $0.family == .custom }
-            next.workouts = WorkoutFamily.starters.map { WorkoutFactory.make($0, preferences: preferences) } + custom
+            next.workouts = WorkoutFamily.starters.map { WorkoutFactory.make($0, preferences: preferences, journey: journey) } + custom
             next.workoutRotation = nil
             let family: WorkoutFamily = preferences.level == .beginner ? .introduction : .engine
             next.selectedWorkoutID = family.rawValue
@@ -216,7 +220,13 @@ final class TrainingRepository {
         next.sessions.removeAll { $0.id == session.id }
         next.sessions.append(session)
         if finishingActive, next.active?.id == session.id { next.active = nil }
-        return commit(next)
+        let saved = commit(next)
+        #if canImport(HealthKit)
+        if saved, finishingActive, state.preferences.writeWorkoutsToHealth {
+            Task { await HealthWorkoutWriter.save(session: session) }
+        }
+        #endif
+        return saved
     }
     @discardableResult
     func deleteSession(_ id: UUID) -> Bool {

@@ -14,7 +14,7 @@
 | **Name** (≤30 chars) | Surefit Hyrox |
 | **Subtitle** (≤30 chars) | Hyrox Training & Gym |
 | **Promotional text** (170 chars) | Build hybrid fitness with guided workouts, a six-week plan, progress insights, and an AI coach. Start free; upgrade for custom sessions and deeper analytics. |
-| **Description** | Surefit Hyrox — Hyrox Training & Gym helps you train for hybrid racing and everyday fitness with clear, coach-style sessions on your iPhone.\n\n• Today tab — pick a ready-made hybrid workout, adjust equipment and time, and follow step-by-step guidance with timers and demos.\n• Plan — see a six-week structure with run and strength lanes.\n• Progress — badges, levels, and session history that celebrate effort without punishing rest days.\n• Hybrid Plus — custom workout builder, deeper insights, and saved templates (weekly, monthly, yearly with free trial, or lifetime).\n• AI Coach — optional sign-in for training questions; credits apply per reply.\n\nWorkouts are general training ideas, not medical advice. Not affiliated with HYROX®. Apple Health is not connected in v1.0. |
+| **Description** | Surefit Hyrox — Hyrox Training & Gym helps you train for hybrid racing and everyday fitness with clear, coach-style sessions on your iPhone.\n\n• Today tab — pick a ready-made hybrid workout, adjust equipment and time, and follow step-by-step guidance with illustrated demos (offline).\n• Plan — see a six-week structure with run and strength lanes; optional race countdown.\n• Progress — badges, levels, session history, and personal records from logged work.\n• Hybrid Plus — custom workout builder, deeper insights, and saved templates (weekly, monthly, yearly with free trial, or lifetime).\n• AI Coach — optional sign-in for training questions; credits apply per reply.\n• Widgets & Live Activity — today’s session and weekly plan on the Home Screen; workout timer on the Lock Screen during sessions.\n• Apple Health — optional write-only export of completed workouts (Settings).\n\nWorkouts are general training ideas, not medical advice. Not affiliated with HYROX®. |
 
 ## Keywords (100 characters max)
 
@@ -62,7 +62,7 @@ Third parties: RevenueCat (subscriptions), OneSignal (optional push), Supabase (
 ## Review notes (for App Review)
 
 ```
-Surefit Hyrox is a fitness coaching app (Hyrox Training & Gym). No Apple Health integration in this version.
+Surefit Hyrox is a fitness coaching app (Hyrox Training & Gym). Apple Health is optional write-only (completed workouts) when enabled in Settings.
 
 Sign-in is optional and only required for the AI Coach tab (Supabase magic link, URL scheme hybridcoach).
 
@@ -103,6 +103,17 @@ Repository → **Settings → Secrets and variables → Actions**:
 Create the API key: **App Store Connect → Users and Access → Integrations → App Store Connect API** — role **App Manager** or **Admin** (must allow cloud signing for the bundle ID).
 
 Register the app in ASC with bundle ID `com.superapp.hyroxallinonecoachyzr40` before the first upload.
+
+## App ID capabilities (manual Developer Portal)
+
+Enable on the **main app** identifier `com.superapp.hyroxallinonecoachyzr40`:
+
+- **HealthKit** (workout export only; no clinical health records)
+- **App Groups**: `group.com.superapp.hyroxallinonecoachyzr40.shared`
+
+Register **Widget extension** `com.superapp.hyroxallinonecoachyzr40.widgets` with the **same App Group**. Embed the extension in the app target (XcodeGen already links `TrainingWidgets`).
+
+Provisioning profiles for TestFlight must include both targets when distribution signing runs.
 
 ## Submission checklist
 

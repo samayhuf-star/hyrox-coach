@@ -11,13 +11,21 @@ let package = Package(
         .target(name: "AudioToolbox", path: "LogicTests/Stubs/AudioToolbox"),
         .target(
             name: "HyroxCore",
-            dependencies: ["UIKit", "AudioToolbox"],
+            dependencies: ["UIKit", "AudioToolbox", "HybridTrainingShared"],
             path: "HyroxAllInOneCoach",
             exclude: ["Assets.xcassets", "PrivacyInfo.xcprivacy", "Fonts", "Base.lproj", "Design", "Features", "HybridTrainingApp.swift", "Info.plist",
                       "Services/CoachAPI.swift", "Services/CoachAccount.swift", "Services/CoachStore.swift",
                       "Services/PlusPurchaseStore.swift", "Services/PushNotifications.swift",
-                      "Support/ScreenshotLaunchConfig.swift"],
-            sources: ["Models", "Services/WorkoutSessionEngine.swift", "Services/TrainingRepository.swift"]
+                      "Services/TrainingWidgetPublisher.swift", "Services/WorkoutLiveActivityController.swift",
+                      "Services/HealthWorkoutWriter.swift", "Support/ScreenshotLaunchConfig.swift",
+                      "HyroxAllInOneCoach.entitlements"],
+            sources: ["Models", "Services/WorkoutSessionEngine.swift", "Services/TrainingRepository.swift", "Services/PersonalRecords.swift"],
+            swiftSettings: []
+        ),
+        .target(
+            name: "HybridTrainingShared",
+            path: "HybridTrainingShared",
+            exclude: ["WorkoutActivityAttributes.swift"]
         ),
         .testTarget(name: "LogicTests", dependencies: ["HyroxCore"], path: "LogicTests/Tests"),
     ]

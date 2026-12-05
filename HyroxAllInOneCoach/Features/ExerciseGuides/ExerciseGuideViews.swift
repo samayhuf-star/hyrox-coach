@@ -104,7 +104,7 @@ struct ExerciseGuidesTodayCard: View {
                     Text("Learn the movements").font(.headline).foregroundStyle(TrainingTheme.primary)
                     Text("See every exercise before you start.")
                         .font(.subheadline).foregroundStyle(TrainingTheme.secondary)
-                    Text("AI pose demos · available offline")
+                    Text("Illustrated demos · available offline")
                         .font(.caption.weight(.semibold)).foregroundStyle(TrainingTheme.accent)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right").foregroundStyle(TrainingTheme.accent)

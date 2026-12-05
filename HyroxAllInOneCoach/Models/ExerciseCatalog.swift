@@ -72,7 +72,8 @@ enum ExerciseCatalog {
 }
 
 enum WorkoutFactory {
-    static func make(_ family: WorkoutFamily, preferences: AthletePreferences) -> WorkoutDefinition {
+    static func make(_ family: WorkoutFamily, preferences: AthletePreferences,
+                     journey: TrainingJourney = TrainingJourney()) -> WorkoutDefinition {
         let level = preferences.level
         let factor = level == .beginner ? 1.0 : (level == .regular ? 1.3 : 1.7)
         let reps = (10 * factor).rounded()
@@ -136,7 +137,7 @@ enum WorkoutFactory {
         case .runLunge:
             main = [run, lunge, rest]
         case .raceRehearsal:
-            return raceRehearsal(preferences: preferences, load: load)
+            return raceRehearsal(preferences: preferences, journey: journey)
         case .chain:
             // Run → station → run → station: practising the change of gear is the point.
             let first = available.contains(.sled)
@@ -173,46 +174,43 @@ enum WorkoutFactory {
     /// Same step with its own identity, for circuits that repeat a movement.
     static func fresh(_ step: WorkoutStep) -> WorkoutStep { var copy = step; copy.id = UUID().uuidString; return copy }
 
-    /// All eight stations in race order with a run before each. Distances are a share of the full
-    /// course by level (half, three-quarters, full); loads stay at the athlete's own training level.
-    static func raceRehearsal(preferences: AthletePreferences, load: Double) -> WorkoutDefinition {
+    /// All eight HYROX stations in race order with a 1 km run before each, using division standards.
+    static func raceRehearsal(preferences: AthletePreferences, journey: TrainingJourney) -> WorkoutDefinition {
         let level = preferences.level
-        let share = level == .beginner ? 0.5 : (level == .regular ? 0.75 : 1.0)
         let kit = preferences.equipment
-        func metres(_ full: Double, step: Double) -> Double { max(step, (full * share / step).rounded() * step) }
-        func distance(_ id: String, _ full: Double, by step: Double, load: Double = 0) -> WorkoutStep {
-            let exercise = ExerciseCatalog.find(id)
-            let target = metres(full, step: step)
-            let perUnit = exercise.defaultKind == .distance ? exercise.secondsPerUnit : 1.5
-            return WorkoutStep(exerciseID: id, targetKind: .distance, target: target, loadKg: load,
-                               estimatedSeconds: target * perUnit)
+        let equipmentRaw = Set(kit.map(\.rawValue))
+        let sequence = HyroxStandards.raceRehearsalSteps(division: journey.division, equipmentRaw: equipmentRaw)
+        var main: [WorkoutStep] = []
+        for item in sequence {
+            if item.run {
+                if kit.contains(.runningSpace) {
+                    main.append(ExerciseCatalog.step("run", target: HyroxStandards.runMeters))
+                } else {
+                    main.append(ExerciseCatalog.step("march", target: 420, substitution: "1 km run"))
+                }
+            } else {
+                main.append(step(from: item.step))
+            }
         }
-        func timed(_ id: String, _ seconds: Double, instead: String) -> WorkoutStep {
-            ExerciseCatalog.step(id, target: tidy(seconds * share), substitution: instead)
-        }
-        func run() -> WorkoutStep {
-            kit.contains(.runningSpace) ? distance("run", 1000, by: 50) : timed("march", 420, instead: "1 km run")
-        }
-        let stations: [WorkoutStep] = [
-            kit.contains(.skiErg) ? distance("ski", 1000, by: 50) : timed("walk", 300, instead: "SkiErg"),
-            kit.contains(.sled) ? distance("sled", 50, by: 12.5, load: load) : timed("march", 120, instead: "Sled push"),
-            kit.contains(.sled) ? distance("sledpull", 50, by: 12.5, load: load) : timed("march", 120, instead: "Sled pull"),
-            distance("burpee", 80, by: 5),
-            kit.contains(.rower) ? distance("row", 1000, by: 50) : timed("march", 300, instead: "Row"),
-            kit.contains(.kettlebell) ? distance("carry", 200, by: 10, load: load) : timed("march", 150, instead: "Farmer’s carry"),
-            kit.contains(.sandbag) ? distance("sandbag", 100, by: 5, load: load) : distance("lunge", 100, by: 5),
-            kit.contains(.wallBall)
-                ? ExerciseCatalog.step("wallball", target: (100 * share).rounded(), load: 3)
-                : ExerciseCatalog.step("squat", target: (100 * share).rounded(), substitution: "Wall ball")
-        ]
-        let main = stations.flatMap { [run(), $0] }
         let family = WorkoutFamily.raceRehearsal
         let draft = WorkoutDefinition(id: family.rawValue, family: family, title: family.title, purpose: family.purpose,
                                       level: level, timeBudget: preferences.timeBudget, rounds: 1,
                                       warmup: [ExerciseCatalog.step("walk", target: 180)], main: main,
                                       cooldown: [ExerciseCatalog.step("cooldown", target: 120)])
         var workout = draft
-        workout.timeBudget = draft.estimatedMinutes   // a rehearsal takes as long as it takes
+        workout.timeBudget = draft.estimatedMinutes
         return workout
+    }
+
+    private static func step(from rx: HyroxStationPrescription) -> WorkoutStep {
+        let id = rx.station.exerciseID
+        if let reps = rx.repetitions {
+            return ExerciseCatalog.step(id, target: Double(reps), load: rx.loadKg)
+        }
+        if let meters = rx.distanceMeters {
+            let load = rx.carryLoadPerHandKg ?? rx.loadKg
+            return ExerciseCatalog.step(id, target: meters, load: load)
+        }
+        return ExerciseCatalog.step("march", target: 90, substitution: rx.station.title)
     }
 }
