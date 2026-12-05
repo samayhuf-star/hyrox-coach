@@ -3,13 +3,21 @@ import XCTest
 final class DesignScreenshotTests: XCTestCase {
     private var app: XCUIApplication!
 
-    private var shotsDirectory: URL {
-        let path = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] ?? NSTemporaryDirectory()
-        return URL(fileURLWithPath: path, isDirectory: true)
-    }
-
     private var appearancePrefix: String {
         ProcessInfo.processInfo.environment["SCREENSHOT_APPEARANCE"] ?? "appearance"
+    }
+
+    /// Writes next to the repo’s `shots/<appearance>/` folder (works on GitHub Actions when env is not forwarded).
+    private var shotsDirectory: URL {
+        if let path = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !path.isEmpty {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        let repoRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        return repoRoot
+            .appendingPathComponent("shots", isDirectory: true)
+            .appendingPathComponent(appearancePrefix, isDirectory: true)
     }
 
     override func setUpWithError() throws {
