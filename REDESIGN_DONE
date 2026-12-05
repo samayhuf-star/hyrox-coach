@@ -57,3 +57,40 @@ Kept unchanged: it already matches the gold/black palette. The in-app `BrandMark
 ## Blockers
 1. The PR has not been opened: there is no GitHub API token on this VM (see above). Everything else is done and pushed.
 2. The iOS target can't be compiled on Linux, so it still needs an Xcode build to confirm it compiles.
+
+## PR description (paste into the PR)
+Title: Dec 2026 redesign: gold/black theme, five tabs, new player, stations, progress, profile
+
+Complete UI and layout redesign per `REDESIGN.md`: a dark-first gold and black look built around the app icon, a five-tab layout and every screen restyled. All existing features and data are kept, and no product IDs or entitlements change.
+
+## What changed
+- **Theme** (`Design/`)
+  - Colours from the icon: #0A0A0C / #121214 backgrounds, #16161A cards, a #F5C044→#FF8A00 gold gradient, lime #C6F135 for done, and a cool tint for rest. Light mode uses a darker gold so text meets WCAG AA.
+  - Barlow Condensed display type, tabular digits on the clock, 22pt card radius, 20pt gutters, short springs that respect Reduce Motion.
+- **Mark:** `BrandMark` draws the icon's gold 8. The launch screen shows the same mark on black. The App Icon is unchanged because it already matches.
+- **Tabs:** Today, Plan, Stations, Progress, Profile in a floating tab bar. The workout player stays a full-screen cover, with a bar to return to an active session.
+- **Onboarding:** 10 real questions: level, goal, race intent and date, days, time, equipment, units, division, constraints, reminders. Reminders only ask for notification permission after the user says yes. The full-screen paywall follows.
+- **Paywall:** all four plans. Prices come from the store when it returns them; otherwise the guide prices $2.99 / $5.99 / $29.99 / $39.99 are shown. The headline leads with the trial where the store offers one. Legal copy and Restore are kept, with no fake discounts.
+- **Today:** next-session card, week rings with streak, up-next plan peek, shortcut cards and the Coach card.
+- **Plan:** six-week pager, colour-coded days, day detail with start, swap and adjust.
+- **Workout player:**
+  - Huge tabular clock or target, and the station name in large type.
+  - Distinct styles for work, rest (cool) and paused (neutral); the next-up panel is always visible.
+  - 72pt primary control and 64pt Skip/Undo/Pause tiles. The demo sits below the clock and never covers it.
+- **Summary:** recap card with time, steps and XP, which can be shared as an image through ShareLink.
+- **Stations:** the run plus all 8 stations. Each page has the demo, cues, focus, pacing, race format, equipment, substitutions and the workouts that train it (with Start).
+- **Progress:** rings, six-week block chart, run/strength/race mix, streak, XP level, badges and history. Insights stay behind Plus.
+- **Profile:** setup summary, Plus status, Restore, Coach, units, cues, appearance, reminders, plan links, privacy, terms and the data/Health disclaimer. Settings save immediately.
+- **Models:** new optional `TrainingJourney` fields (old saves still decode), `StationGuide`, and the `TrainingStreak` helpers.
+
+## Testing
+- `swift test`: 39/39 passing (6 new tests).
+- `swiftc -parse` passes on every Swift file.
+- An independent review checked symbols, initialisers and Swift 6 patterns against their declarations.
+- **The iOS target has not been compiled.** This Linux VM has no Xcode, so please build it in Xcode before merging.
+- No EAS build, archive or TestFlight upload was run.
+
+## Screenshots
+None yet; there is no simulator on this VM. `screenshots-redesign/README.md` lists the 22 screens to capture on a Mac.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
