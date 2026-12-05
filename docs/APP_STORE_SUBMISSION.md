@@ -1,4 +1,7 @@
-# Hybrid Trainer — App Store submission draft
+# Surefit Hyrox — App Store submission draft
+
+**Marketing title (your full brand line):** Surefit Hyrox — Hyrox Training & Gym  
+*(App Store **Name** is capped at 30 characters; use **Surefit Hyrox** on the store listing and home screen. Put **Hyrox Training & Gym** in **Subtitle**.)*
 
 **Bundle ID:** `com.superapp.hyroxallinonecoachyzr40`  
 **SKU:** (create in App Store Connect; e.g. `hybrid-trainer-ios`)  
@@ -8,10 +11,10 @@
 
 | Field | Draft |
 | --- | --- |
-| **Name** | Hybrid Trainer |
-| **Subtitle** (30 chars) | Hybrid strength & run coach |
+| **Name** (≤30 chars) | Surefit Hyrox |
+| **Subtitle** (≤30 chars) | Hyrox Training & Gym |
 | **Promotional text** (170 chars) | Build hybrid fitness with guided workouts, a six-week plan, progress insights, and an AI coach. Start free; upgrade for custom sessions and deeper analytics. |
-| **Description** | Hybrid Trainer helps you train for hybrid racing and everyday fitness with clear, coach-style sessions on your iPhone.\n\n• Today tab — pick a ready-made hybrid workout, adjust equipment and time, and follow step-by-step guidance with timers and demos.\n• Plan — see a six-week structure with run and strength lanes.\n• Progress — badges, levels, and session history that celebrate effort without punishing rest days.\n• Hybrid Plus — custom workout builder, deeper insights, and saved templates (weekly, monthly, yearly with free trial, or lifetime).\n• AI Coach — optional sign-in for training questions; credits apply per reply.\n\nWorkouts are general training ideas, not medical advice. Not affiliated with HYROX®. Apple Health is not connected in v1.0. |
+| **Description** | Surefit Hyrox — Hyrox Training & Gym helps you train for hybrid racing and everyday fitness with clear, coach-style sessions on your iPhone.\n\n• Today tab — pick a ready-made hybrid workout, adjust equipment and time, and follow step-by-step guidance with timers and demos.\n• Plan — see a six-week structure with run and strength lanes.\n• Progress — badges, levels, and session history that celebrate effort without punishing rest days.\n• Hybrid Plus — custom workout builder, deeper insights, and saved templates (weekly, monthly, yearly with free trial, or lifetime).\n• AI Coach — optional sign-in for training questions; credits apply per reply.\n\nWorkouts are general training ideas, not medical advice. Not affiliated with HYROX®. Apple Health is not connected in v1.0. |
 
 ## Keywords (100 characters max)
 
@@ -59,7 +62,7 @@ Third parties: RevenueCat (subscriptions), OneSignal (optional push), Supabase (
 ## Review notes (for App Review)
 
 ```
-Hybrid Trainer is a fitness coaching app. No Apple Health integration in this version.
+Surefit Hyrox is a fitness coaching app (Hyrox Training & Gym). No Apple Health integration in this version.
 
 Sign-in is optional and only required for the AI Coach tab (Supabase magic link, URL scheme hybridcoach).
 

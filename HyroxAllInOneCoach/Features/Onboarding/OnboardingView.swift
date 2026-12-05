@@ -191,7 +191,7 @@ struct OnboardingView: View {
     }
     private func heading(_ title: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Eyebrow(text: page == 0 ? "Welcome to Hybrid Trainer" : "Make it yours · \(page + 1) / 5", color: TrainingTheme.mint)
+            Eyebrow(text: page == 0 ? "Welcome to Surefit Hyrox" : "Make it yours · \(page + 1) / 5", color: TrainingTheme.mint)
             Text(title).font(.trainingDisplay(size: 34)).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader).accessibilityFocused($headingFocused)
             Text(detail).font(.body).foregroundStyle(TrainingTheme.secondary)

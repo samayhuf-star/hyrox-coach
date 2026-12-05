@@ -32,7 +32,7 @@ struct WelcomeHeroView: View {
     }
     private var cover: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Eyebrow(text: "Hybrid Trainer", color: TrainingTheme.accent).padding(.top, typeSize.isAccessibilitySize ? 8 : 28)
+            Eyebrow(text: "Surefit Hyrox", color: TrainingTheme.accent).padding(.top, typeSize.isAccessibilitySize ? 8 : 28)
             Text("Run strong.\nLift fast.\nRace ready.")
                 .font(.custom("BarlowCondensed-Bold", size: headlineSize)).textCase(.uppercase)
                 .fixedSize(horizontal: false, vertical: true)

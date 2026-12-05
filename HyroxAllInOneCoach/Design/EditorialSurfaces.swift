@@ -70,11 +70,11 @@ struct HybridBrand: View {
                     Capsule().fill(TrainingTheme.onAccent.opacity(0.7)).frame(width: 5, height: 15)
                 }.rotationEffect(.degrees(22))
             }.frame(width: 38, height: 38).accessibilityHidden(true)
-            Text("HYBRID").font(.headline.weight(.bold)).tracking(1.5)
-            Text("TRAINER").font(.caption2.weight(.medium)).tracking(1)
+            Text("SUREFIT").font(.headline.weight(.bold)).tracking(1.5)
+            Text("HYROX").font(.caption2.weight(.medium)).tracking(1)
                 .foregroundStyle(TrainingTheme.secondary)
         }
-        .accessibilityElement(children: .ignore).accessibilityLabel("Hybrid Trainer")
+        .accessibilityElement(children: .ignore).accessibilityLabel("Surefit Hyrox")
     }
 }
 
