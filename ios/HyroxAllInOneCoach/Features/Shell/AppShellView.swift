@@ -68,6 +68,13 @@ struct AppShellView: View {
     @State private var sessionsBeforePlayer: [SessionRecord] = []
     @State private var pickedOnEntry = false
 
+    init(repository: TrainingRepository, engine: WorkoutSessionEngine, initialTab: AppTab = .today, openPlayer: Bool = false) {
+        self.repository = repository
+        self.engine = engine
+        _tab = State(initialValue: initialTab)
+        _showingWorkout = State(initialValue: openPlayer)
+    }
+
     private var actions: ShellActions {
         ShellActions(open: { sheet = $0 }, start: { startWorkout(nil) },
                      startWorkout: { startWorkout($0) }, select: { tab = $0 })

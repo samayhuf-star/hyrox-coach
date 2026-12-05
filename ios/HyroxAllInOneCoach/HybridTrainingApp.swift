@@ -8,6 +8,7 @@ struct HybridTrainingApp: App {
     @State private var coach = CoachStore()
 
     init() {
+        ScreenshotLaunch.prepareIfNeeded()
         let repository = TrainingRepository()
         _repository = State(initialValue: repository)
         _engine = State(initialValue: WorkoutSessionEngine(repository: repository))
@@ -40,6 +41,9 @@ struct TrainingRootView: View {
         self.repository = repository
         self.engine = engine
         _enteredWithoutActiveSession = State(initialValue: repository.active == nil)
+        if ScreenshotLaunch.showsIntroPaywall {
+            _showingIntroPaywall = State(initialValue: true)
+        }
     }
     private var needsOnboarding: Bool {
         repository.isReadable && repository.state.journey == nil && enteredWithoutActiveSession && engine.active == nil
@@ -48,13 +52,14 @@ struct TrainingRootView: View {
     var body: some View {
         Group {
             if needsOnboarding {
-                OnboardingView(repository: repository) { showingIntroPaywall = true }
+                OnboardingView(repository: repository, initialPage: ScreenshotLaunch.onboardingPage) { showingIntroPaywall = true }
                     .transition(.opacity)
             } else if showingIntroPaywall {
                 PlusPaywallView(presentation: .onboarding) { showingIntroPaywall = false }
                     .transition(.opacity)
             } else {
-                AppShellView(repository: repository, engine: engine)
+                AppShellView(repository: repository, engine: engine,
+                             initialTab: ScreenshotLaunch.initialTab, openPlayer: ScreenshotLaunch.openPlayer)
                     .transition(.opacity)
             }
         }

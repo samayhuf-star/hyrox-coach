@@ -25,14 +25,19 @@ struct OnboardingView: View {
     private var lastPage: Int { ONBOARDING_SCREENS - 1 }
     private var question: OnboardingQuestion { OnboardingQuestion(rawValue: page) ?? .level }
 
-    init(repository: TrainingRepository, isReview: Bool = false, onFinished: (() -> Void)? = nil) {
+    init(repository: TrainingRepository, isReview: Bool = false, initialPage: Int = 0, onFinished: (() -> Void)? = nil) {
         self.repository = repository
         self.isReview = isReview
         self.onFinished = onFinished
         _preferences = State(initialValue: repository.preferences)
         var journey = repository.state.journey ?? TrainingJourney()
         if journey.constraints == nil && isReview { journey.constraints = [] }
+        if initialPage == 2, journey.raceIntent == nil {
+            journey.raceIntent = .booked
+            journey.raceDate = Calendar.current.date(byAdding: .weekOfYear, value: 8, to: Date())
+        }
         _journey = State(initialValue: journey)
+        _page = State(initialValue: min(max(0, initialPage), ONBOARDING_SCREENS - 1))
         _rebuildStarters = State(initialValue: repository.createdFreshData && !isReview)
         _pushAnswer = State(initialValue: isReview ? PushService.hasConsent : nil)
     }

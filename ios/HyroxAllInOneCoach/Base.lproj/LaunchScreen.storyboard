@@ -21,11 +21,6 @@
                                     <constraint firstAttribute="width" constant="120" id="Lm8-W-120"/>
                                     <constraint firstAttribute="height" constant="120" id="Lm8-H-120"/>
                                 </constraints>
-                                <userDefinedRuntimeAttributes>
-                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
-                                        <real key="value" value="27"/>
-                                    </userDefinedRuntimeAttribute>
-                                </userDefinedRuntimeAttributes>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
