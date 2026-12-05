@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		54803ABCB56F25E174A0D504 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C3F8D2EAE28A1B2ECF52B8 /* ProfileView.swift */; };
+		1B519FE95B4673A03949461A /* ProgressTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D187F1BFAAE9EE609FB81CA /* ProgressTabView.swift */; };
+		1EA3F1A897985F296BDA9FB2 /* StationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F864F368C49F520FE50F56A9 /* StationsView.swift */; };
 		AA96028FD30E5EBC6D8D748A /* AppShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47D7C349D118B079019B9D56 /* AppShellView.swift */; };
 		55177CDB1F6B5F89682A5BCA /* StationGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D11239040FD5EF8AAE2530 /* StationGuide.swift */; };
 		5DCC696A05AB6E060C408A45 /* BrandMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16EDA265EB764812C14F8926 /* BrandMark.swift */; };
@@ -79,6 +82,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A6C3F8D2EAE28A1B2ECF52B8 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		8D187F1BFAAE9EE609FB81CA /* ProgressTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTabView.swift; sourceTree = "<group>"; };
+		F864F368C49F520FE50F56A9 /* StationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationsView.swift; sourceTree = "<group>"; };
 		47D7C349D118B079019B9D56 /* AppShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShellView.swift; sourceTree = "<group>"; };
 		13D11239040FD5EF8AAE2530 /* StationGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationGuide.swift; sourceTree = "<group>"; };
 		16EDA265EB764812C14F8926 /* BrandMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandMark.swift; sourceTree = "<group>"; };
@@ -163,6 +169,30 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		222C23E9DDCA58E7DFF330F0 /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				A6C3F8D2EAE28A1B2ECF52B8 /* ProfileView.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
+		DE15F82B45FC309CABC40A5B /* Progress */ = {
+			isa = PBXGroup;
+			children = (
+				8D187F1BFAAE9EE609FB81CA /* ProgressTabView.swift */,
+			);
+			path = Progress;
+			sourceTree = "<group>";
+		};
+		5D4BDAD990C2237D025F170E /* Stations */ = {
+			isa = PBXGroup;
+			children = (
+				F864F368C49F520FE50F56A9 /* StationsView.swift */,
+			);
+			path = Stations;
+			sourceTree = "<group>";
+		};
 		23986CEF5C8CA072D6995468 /* Shell */ = {
 			isa = PBXGroup;
 			children = (
@@ -219,6 +249,9 @@
 		385E8A2FB79609CD3421ABA1 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				222C23E9DDCA58E7DFF330F0 /* Profile */,
+				DE15F82B45FC309CABC40A5B /* Progress */,
+				5D4BDAD990C2237D025F170E /* Stations */,
 				23986CEF5C8CA072D6995468 /* Shell */,
 				753F3A75F78D48C5CE49B1C8 /* Coach */,
 				6A626F8A78003FFCDE67E031 /* ExerciseGuides */,
@@ -467,6 +500,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				54803ABCB56F25E174A0D504 /* ProfileView.swift in Sources */,
+				1B519FE95B4673A03949461A /* ProgressTabView.swift in Sources */,
+				1EA3F1A897985F296BDA9FB2 /* StationsView.swift in Sources */,
 				AA96028FD30E5EBC6D8D748A /* AppShellView.swift in Sources */,
 				55177CDB1F6B5F89682A5BCA /* StationGuide.swift in Sources */,
 				5DCC696A05AB6E060C408A45 /* BrandMark.swift in Sources */,
