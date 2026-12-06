@@ -96,9 +96,11 @@ Repository → **Settings → Secrets and variables → Actions**:
 | Secret | Description |
 | --- | --- |
 | `ASC_KEY_ID` | App Store Connect API key ID |
-| `ASC_ISSUER_ID` | Issuer ID from Users and Access → Integrations |
+| `ASC_ISSUER_ID` | Issuer ID from Users and Access → Integrations (e.g. `c0c1fcaf-fffc-4623-ab2f-5e2c41779bf5`) |
 | `ASC_KEY_P8` | Full contents of `AuthKey_XXXX.p8` |
-| `APPLE_TEAM_ID` | 10-character Apple Developer Team ID |
+| `APPLE_TEAM_ID` | 10-character Apple Developer Team ID (e.g. `PGLT2QZX88`) |
+
+The API key must be **Admin** (or Account Holder) with access to **Certificates, Identifiers & Profiles** so `-allowProvisioningUpdates` can create **Apple Distribution** certs and **App Store** profiles for both `com.superapp.hyroxallinonecoachyzr40` and `com.superapp.hyroxallinonecoachyzr40.widgets`. An App Manager–only key often archives with a development cert but fails export with `Cloud signing permission error` / `No signing certificate "iOS Distribution" found`.
 
 Create the API key: **App Store Connect → Users and Access → Integrations → App Store Connect API** — role **App Manager** or **Admin** (must allow cloud signing for the bundle ID).
 

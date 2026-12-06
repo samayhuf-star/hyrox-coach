@@ -93,16 +93,27 @@ jobs:
           set -o pipefail
           BUILD_NUMBER="${{ inputs.build_number }}"
           echo "Build number: $BUILD_NUMBER"
+          echo "Team: $APPLE_TEAM_ID"
           xcodebuild archive \
             -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+            -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/app.xcarchive" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            CODE_SIGN_IDENTITY[sdk=iphoneos*]="Apple Distribution" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 200
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$RUNNER_TEMP/archive.log" 2>&1 || {
+              tail -n 120 "$RUNNER_TEMP/archive.log"
+              grep -iE "error:|failed|permission|profile|certificate" "$RUNNER_TEMP/archive.log" | tail -n 40
+              exit 1
+            }
+          tail -n 40 "$RUNNER_TEMP/archive.log"
+          grep -E "Signing Identity:|Provisioning Profile:" "$RUNNER_TEMP/archive.log" | tail -n 10 || true
       - name: Upload to TestFlight
         run: |
           set -o pipefail
@@ -115,6 +126,7 @@ jobs:
             <key>destination</key><string>upload</string>
             <key>teamID</key><string>${APPLE_TEAM_ID}</string>
             <key>signingStyle</key><string>automatic</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
             <key>uploadSymbols</key><true/>
           </dict>

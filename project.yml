@@ -19,6 +19,8 @@ settings:
       SWIFT_OPTIMIZATION_LEVEL: '-O'
       SWIFT_COMPILATION_MODE: wholemodule
       ENABLE_NS_ASSERTIONS: NO
+      CODE_SIGN_IDENTITY: Apple Distribution
+      CODE_SIGN_STYLE: Automatic
 
 packages:
   RevenueCat:
@@ -88,7 +90,6 @@ targets:
   TrainingWidgets:
     type: app-extension
     platform: iOS
-    product: widget-extension
     deploymentTarget: '17.0'
     settings:
       base:
